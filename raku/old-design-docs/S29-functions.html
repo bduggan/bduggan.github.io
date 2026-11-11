@@ -1,0 +1,1016 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S29-functions</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#Notes">Notes</a>
+    <ul>
+      <li><a href="#Operators-vs.-Functions">Operators vs. Functions</a></li>
+      <li><a href="#Multis-vs.-Functions">Multis vs. Functions</a></li>
+    </ul>
+  </li>
+  <li><a href="#Type-Declarations">Type Declarations</a></li>
+  <li><a href="#Function-Packages">Function Packages</a>
+    <ul>
+      <li><a href="#Context">Context</a></li>
+      <li><a href="#Conversions">Conversions</a></li>
+      <li><a href="#OS">OS</a></li>
+      <li><a href="#Concurrency">Concurrency</a></li>
+      <li><a href="#Pending-Apocalypse">Pending Apocalypse</a></li>
+      <li><a href="#Default-Functions">Default Functions</a></li>
+      <li><a href="#Non-default-Functions">Non-default Functions</a>
+        <ul>
+          <li><a href="#Container">Container</a></li>
+          <li><a href="#Numeric">Numeric</a></li>
+          <li><a href="#IO">IO</a></li>
+          <li><a href="#Temporal">Temporal</a></li>
+          <li><a href="#String">String</a></li>
+        </ul>
+      </li>
+      <li><a href="#Obsolete-Functions">Obsolete Functions</a>
+        <ul>
+          <li><a href="#Keywords">Keywords</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#Default-Export-Questions">Default Export Questions</a></li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>Synopsis 29: Builtin Functions</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 12 Mar 2005
+
+Last Modified: 24 April 2015
+Version: 63</code></pre>
+
+<p>The document is a draft.</p>
+
+<h1 id="Notes">Notes</h1>
+
+<p>In Perl 6, all builtin functions belong to a named package (generally a class or role). Not all functions are guaranteed to be imported into the CORE scope. In addition, the list of functions imported into <code>CORE</code> will be subject to change with each release of Perl. Authors wishing to &quot;Future Proof&quot; their code should either specifically import the functions they will be using, or always refer to the functions by their full name.</p>
+
+<p>After 6.0.0 comes out, global aliases will not be removed lightly, and will never be removed at all without having gone through a deprecation cycle of at least a year. In any event, you can specify that you want the interface for a particular version of Perl, and that can be emulated by later versions of Perl to the extent that security updates allow.</p>
+
+<p>Where code is given here, it is intended to define semantics, not to dictate implementation.</p>
+
+<h2 id="Operators-vs.-Functions">Operators vs. Functions</h2>
+
+<p>There is no particular difference between an operator and a function, but for the sake of documentation, only functions declared without specifying a grammatical category or with a category of <code>term:</code> (see <a>&quot;Bits and Pieces&quot; in S02</a>) will be described as &quot;functions&quot;, and everything else as &quot;operators&quot; which are outside of the scope of this document. (See S03 for operators.)</p>
+
+<h2 id="Multis-vs.-Functions">Multis vs. Functions</h2>
+
+<p>In actual fact, most of the &quot;functions&quot; defined here are multi subs, or are multi methods that are also exported as multi subs. The Setting is responsible for importing all the standard multi subs from their various packages into the CORE lexical scope. See S02.</p>
+
+<h1 id="Type-Declarations">Type Declarations</h1>
+
+<p>The following type declarations are assumed:</p>
+
+<dl>
+
+<dt id="Matcher">Matcher</dt>
+<dd>
+
+<pre><code>subset Matcher of Mu where * !=== any(Bool,Match,Nil)</code></pre>
+
+<p>Used to supply a test to match against. Assume <code>~~</code> will be used against it. Booleans are forbidden because they almost always indicate a programming error where the argument has been evaluated too soon against the wrong <code>$_</code>. For instance:</p>
+
+<pre><code>grep $_ == 1, 1,2,3;        # evaluating wrong $_, so forbidden
+grep { $_ == 1 }, 1,2,3;    # okay
+grep * == 1, 1,2,3;         # okay</code></pre>
+
+</dd>
+<dt id="Ordering">Ordering</dt>
+<dd>
+
+<pre><code>subset KeyExtractor of Code where { .signature === :(Any --&gt; Any) };
+subset Comparator   of Code where { .signature === :(Any, Any --&gt; Int ) };
+subset OrderingPair of Pair where { .left ~~ KeyExtractor &amp;&amp; .right ~~ Comparator };
+
+subset Ordering where Signature | KeyExtractor | Comparator | OrderingPair | Whatever;</code></pre>
+
+<p>Used to handle comparisons between things. Generally this ends up in functions like <code>sort()</code>, <code>min()</code>, <code>max()</code>, etc., as a $by parameter which provides the information on how two things compare relative to each other.</p>
+
+<dl>
+
+<dt id="Comparator">Comparator</dt>
+<dd>
+
+<p>A closure with arity of 2, which for ordering returns negative/zero/positive, signaling the first argument should be before/tied with/after the second. aka &quot;The Perl 5 way&quot;.</p>
+
+<p>For equivalence the closure returns either not 0 or 0 indicating if the first argument is equivalent or not to the second.</p>
+
+</dd>
+<dt id="KeyExtractor">KeyExtractor</dt>
+<dd>
+
+<p>A closure with arity of 1, which returns the &quot;key&quot; by which to compare. Values are compared using <code>cmp</code> for orderings and <code>eqv</code> for equivalences, which in Perl 6 do different comparisons depending on the types. (To get a Perl 5 string ordering you must compare with <code>leg</code> instead.)</p>
+
+<p>Internally the result of the KeyExtractor on a value should be cached.</p>
+
+<p>Note that it is very easy to generate a simple <code>KeyExtractor</code> using <code>~*</code> for strings and <code>+*</code> for numbers, since with most simple operators <code>*</code> returns a closure of one argument.</p>
+
+<pre><code>@sorted = sort +*, @unsorted;  #ascending numeric
+@sorted = sort -*, @unsorted;  #descending numeric</code></pre>
+
+</dd>
+<dt id="OrderingPair">OrderingPair</dt>
+<dd>
+
+<p>A combination of the two methods above, for when one wishes to take advantage of the internal caching of keys that is expected to happen, but wishes to compare them with something other than <code>eqv</code> or <code>cmp</code>, such as <code>&lt;=&gt;</code> or <code>leg</code>.</p>
+
+</dd>
+<dt id="Signature">Signature</dt>
+<dd>
+
+<p>If a signature is specified as a criterion, the signature is bound to each value and then each parameter does comparisons in positional order according to its type, as modified by its traits. Basically, the system will write the body of the key extraction and comparison subroutine for you based on the signature.</p>
+
+<p>For ordering the list of positional parameter comparisons is reduced as if using [||] but all comparisons do not need to be performed if an early one determines an increasing or decreasing order. For equivalence the list is reduced as if using [&amp;&amp;].</p>
+
+</dd>
+<dt id="Whatever">Whatever</dt>
+<dd>
+
+<p>An ordering of <code>*</code> does the default comparison for the operator:</p>
+
+<pre><code>@sorted = sort *, @unsorted;</code></pre>
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+<h1 id="Function-Packages">Function Packages</h1>
+
+<h2 id="Context">Context</h2>
+
+<dl>
+
+<dt id="caller">caller</dt>
+<dd>
+
+<p>See <a>&quot;The <code>callframe</code> and <code>caller</code> functions&quot; in S06</a>.</p>
+
+</dd>
+<dt id="callframe">callframe</dt>
+<dd>
+
+<p>See <a>&quot;The <code>callframe</code> and <code>caller</code> functions&quot; in S06</a>.</p>
+
+</dd>
+<dt id="EVAL">EVAL</dt>
+<dd>
+
+<pre><code>macro EVAL ( Str|Buf $code, Grammar :$lang = CALLER::&lt;$?PARSER&gt;)</code></pre>
+
+<p>Execute <code>$code</code> as if it were code written in <code>$lang</code>. If <code>$code</code> is of type <code>Buf</code>, the same decoding techniques are applied as a compiler for <code>$lang</code> would usually do to input files.</p>
+
+<p>The default for <code>$lang</code> is the language in effect at the exact location of the <code>EVAL</code> call.</p>
+
+<p>Returns whatever <code>$code</code> returns, or fails when the compilation fails.</p>
+
+<p>Note that unlike in Perl 5&#39;s <code>eval</code>, <code>EVAL</code> does not catch any exceptions or control exceptions.</p>
+
+</dd>
+<dt id="EVALFILE">EVALFILE</dt>
+<dd>
+
+<pre><code>multi EVALFILE (Str $filename ; Grammar :$lang = Perl6)</code></pre>
+
+<p>Behaves like, and replaces Perl 5 <code>do EXPR</code>, with optional <code>$lang</code> support.</p>
+
+</dd>
+<dt id="exit">exit</dt>
+<dd>
+
+<pre><code>multi exit (Int $status = 0)</code></pre>
+
+<p>Stops all program execution, and returns <code>$status</code> to the calling environment.</p>
+
+<p>An exit runs all appropriate scope-leaving blocks such as <code>LEAVE</code>, <code>KEEP</code>, and <code>UNDO</code>, followed by all <code>END</code> blocks, followed by all <code>DESTROY</code>s that do more than just reclaim memory, and so cannot be skipped because they may have side effects visible outside the process. If run from an embedded interpreter, all memory must also be reclaimed.</p>
+
+<p>Exit can also be called from an <code>END</code> block: in that case only the <code>$status</code> to be returned to the calling environment, is changed. This does end the execution of the END block in question, but will still execute any remaining <code>END</code> blocks.</p>
+
+<p>Any threads started with the <code>:app_lifetime</code> parameter (which is basically any asynchronous action started with primitives other than <code>Thread.new</code>), will be terminated on exit.</p>
+
+</dd>
+<dt id="sleep">sleep</dt>
+<dd>
+
+<pre><code>multi sleep ( Real $for --&gt; Nil )
+multi sleep ( Whatever --&gt; Nil )</code></pre>
+
+<p>Attempt to sleep for up to <code>$for</code> seconds, or forever when the argument is <code>*</code>. Implementations are obligated to support sub-second resolutions if that is at all possible. You may pass any of <code>Int</code>, <code>Num</code>, <code>Rat</code>, or <code>Duration</code> types as an argument, since those all do <code>Real</code>, but regardless of which type you use, they are always scaled to seconds. (An implementation is allowed to provide access to a platform-specific function based on, say, nanoseconds, but Perl 6 does not presume to know how much resolution clocks will have in the future, so requires everything to be specified in fractional seconds.)</p>
+
+<p>This function returns nothing; use <code>sleep-timer</code> if you wish it to return how much time is remaining on the specified sleep. However, if you really just want to keep rolling over in bed until your alarm goes off at a particular time, use <code>sleep-till</code> instead, since it is not subject to relative clock drift.</p>
+
+<p>All of these sleep functions work only on the current thread.</p>
+
+</dd>
+<dt id="sleep-timer">sleep-timer</dt>
+<dd>
+
+<pre><code>multi sleep-timer ( Real $for --&gt; Duration )</code></pre>
+
+<p>Just like <code>sleep</code>, but returns the amount of time remaining to sleep as a <code>Duration</code> (which will be 0 if the call was not interrupted). Depending on the platform and the system call involved, this may or may not require emulation by interrogating the clock before and after. For those systems whose system call returns the remaining time, this can be more efficient than interrogating the clock twice yourself, However, the optimizer is encouraged to change this to a bare <code>sleep</code> in sink context. (But then, you might as well just write that in the first place.)</p>
+
+</dd>
+<dt id="sleep-till">sleep-till</dt>
+<dd>
+
+<pre><code>multi sleep-till ( Instant $till --&gt; Bool )</code></pre>
+
+<p>Just like <code>sleep</code>, but checks the current time and goes back to sleep if accidentally woken up early, to guarantee waiting until the specified time. Returns True if the function actually waited, or if the specified time happens to be the present moment. Returns False if you asked to sleep until a time in the past.</p>
+
+</dd>
+<dt id="die">die</dt>
+<dd>
+
+<pre><code>multi die (@LIST)</code></pre>
+
+<p>Throws a fatal Exception. The default exception handler prints each element of the list to $*ERR (STDERR).</p>
+
+</dd>
+<dt id="fail">fail</dt>
+<dd>
+
+<pre><code>multi fail (Str $message)</code></pre>
+
+<p>Can only be called inside a routine and causes the routine to <code>return</code> an unthrown exception; a <code>Failure</code> object which stringifies to <code>$message</code>. If <code>use fatal</code> is in effect where the routine was called from, it throws the exception.</p>
+
+</dd>
+</dl>
+
+<h2 id="Conversions">Conversions</h2>
+
+<dl>
+
+<dt id="bless">bless</dt>
+<dd>
+
+<pre><code>method bless(*@protos, *%init_args )</code></pre>
+
+<p>Calling <code>bless</code> on any invocant (but typically a type object) to create a new object with the same class as the invocant.</p>
+
+<p>The <code>.bless</code> method takes the first positional argument indicating a candidate to bless. If absent, the object builder implicitly asks the representation what its preferred, er, representation is.</p>
+
+<p><code>bless</code> automatically creates an object appropriate to the representation of the class, then calls all appropriate <code>BUILD</code> routines for the current class, which initializes the object in least-derived to most-derived order. See <a>&quot;Objects&quot; in S12</a> for more detailed information on object creation.</p>
+
+</dd>
+<dt id="chrs">chrs</dt>
+<dd>
+
+</dd>
+<dt id="ords">ords</dt>
+<dd>
+
+</dd>
+<dt id="chr">chr</dt>
+<dd>
+
+</dd>
+<dt id="ord">ord</dt>
+<dd>
+
+<pre><code>multi sub chrs( Int *@grid  --&gt; Str )
+multi method ords( Str $string: --&gt; List of Int ) is export
+multi method chr( Int $grid: --&gt; Str ) is export
+multi method ord( Str $string: --&gt; Int ) is export</code></pre>
+
+<p><code>chrs</code> takes zero or more integer grapheme ids and returns the corresponding characters as a string. If any grapheme id is used that represents a higher abstraction level than the current lexical scope supports, that grapheme is converted to the corresponding lower-level string of codepoints/bytes that would be appropriate to the current pragmatic context, just as any other Str would be downgraded in context.</p>
+
+<p><code>ords</code> goes the other direction; it takes a string value and returns character values as integers. The definition of character is pragma dependent. Normally it&#39;s a grapheme id, but under codepoints or bytes scopes, the string is coerced to the appropriate low-level view and interpreted as codepoints or bytes. Hence, under &quot;use bytes&quot; you will never see a value larger than 256, and under &quot;use codepoints&quot; you will probably never see a value larger than 0x10ffff. The only guarantee under &quot;use graphemes&quot; (the default) is that the number returned will correspond to the codepoint of the precomposed codepoint representing the grapheme, if there is such a codepoint. Otherwise, the implementation is free to return any negative unique 32-bit id. (The <code>chr</code> function will know how to backtranslate such ids properly to codepoints or bytes in any context. Note that we are assuming that every codepoint&#39;s context knows its normalization preferences, and every byte&#39;s context also knows its encoding preferences. (These are knowable in the lexical scope via the $?NF and $?ENC compile-time constants).)</p>
+
+<p>The <code>chr</code> and <code>ord</code> variants are restricted to processing a single character. As is customary, you may pass a longer string to <code>ord</code>, but only the first character will be translated.</p>
+
+</dd>
+<dt id="item">item</dt>
+<dd>
+
+<pre><code>multi item ( $item --&gt; Item )</code></pre>
+
+<p>Forces generic Item context on its argument, and returns it.</p>
+
+</dd>
+<dt id="list">list</dt>
+<dd>
+
+<pre><code>multi list ( Iterable $item --&gt; List ) { $item.iterator.list }
+multi list ( List \iter --&gt; List ) { iter }</code></pre>
+
+<p>Almost a no-op; just makes sure that $item can be iterated.</p>
+
+</dd>
+<dt id="flat">flat</dt>
+<dd>
+
+<pre><code>multi flat ( *@list --&gt; List )</code></pre>
+
+<p>Forces flat context on its arguments, and returns them. The heavy work is done by the <code>*@</code> binding.</p>
+
+</dd>
+<dt id="lol">lol</dt>
+<dd>
+
+<pre><code>multi lol ( **@list --&gt; List )</code></pre>
+
+<p>Forces the argument list to be evaluated in lol (&quot;list of lists&quot;) context. (Subscripts treat such a list of lists as a multidimensional slice.) Any sublist within the top level of the outer list will be transformed into an item (Scalar). The work is actually done by the binding to the <code>**@</code> parameter. See also the more general <code>.tree</code> method, which defaults to itemizing every level.</p>
+
+</dd>
+<dt id="hash">hash</dt>
+<dd>
+
+<p>The <code>hash</code> contextualizer</p>
+
+<pre><code>multi hash ( *@list --&gt; Hash )</code></pre>
+
+<p>Forces the argument list to be evaluated in hash context. The expression is evaluated in list context (flattening any <code>Capture</code>s), then a hash will be created from the list, taken as a list of <code>Pair</code>s. (Any element in the list that is not a <code>Pair</code> will pretend to be a key and grab the next value in the list as its value.) Equivalent to <code>%()</code> (except that empty <code>%()</code> means <code>%($/)</code>, while empty <code>hash()</code> means an empty hash).</p>
+
+</dd>
+<dt id="gist">gist</dt>
+<dd>
+
+<pre><code>multi gist( |item --&gt; Str )
+multi method gist( Mu $item: --&gt; Str )</code></pre>
+
+<p>Produces an informal string coercion, something a human might want to see if debugging, for instance. Each type may decide its own gist representation. <code>Mu.gist</code> just calls <code>.perl</code>, but any type&#39;s <code>gist</code> method may override this to remove metainfo that a human would find to be cluttery or redundant, or to format a composite value with suitable whitespace to tell the bits apart, or to trim down an infinite list to something slightly shorter.</p>
+
+<p><code>gist</code> is used as a last-ditch string coercion on each individual argument of various human-facing output routines, specifically <code>say</code>, <code>note</code>, <code>warn</code>, and any non-exceptional arguments to <code>die</code>. The <code>print</code> function is specifically excluded, since it&#39;s outputting to a printer. <code>:-)</code></p>
+
+</dd>
+<dt id="pod:16-:8-:2-:10">:16, :8, :2, :10</dt>
+<dd>
+
+<pre><code>multi prefix:&lt;:16&gt; ( Str $hexstr --&gt; Num )
+multi prefix:&lt;:8&gt; ( Str $octstr --&gt; Num )
+multi prefix:&lt;:2&gt; ( Str $binstr --&gt; Num )
+multi prefix:&lt;:10&gt; ( Str $decstr --&gt; Num )
+etc.</code></pre>
+
+<p>Interprets string as a number, with a default hexadecimal/octal/binary/decimal radix. Any radix prefix (0b, 0d, 0x, 0o) mentioned inside the string will override this operator (this statement is true: 10 == :8(&quot;0d10&quot;)), except 0b and 0d will be interpreted as hex digits by :16 (<code>hex(&quot;0d10&quot;) == :16 &quot;0d10&quot;</code>). <code>fail</code>s on failure.</p>
+
+<p>These aren&#39;t really functions, syntactically, but adverbial forms that just happen to allow a parenthesize argument. But more typically you&#39;ll see</p>
+
+<pre><code>:4&lt;222&gt;
+:16&lt;deadbeef&gt;</code></pre>
+
+<p>and such.</p>
+
+<p>Replaces Perl 5 <code>hex</code> and <code>oct</code>.</p>
+
+</dd>
+</dl>
+
+<h2 id="OS">OS</h2>
+
+<dl>
+
+<dt id="gethost">gethost</dt>
+<dd>
+
+<pre><code>multi gethost( --&gt; OS::Name )
+multi gethost( Str $name, OS::Addfamily :$type --&gt; OS::Name )
+multi method gethost( OS::Addr $addr: --&gt; OS::Name ) is export
+multi method gethost( URI $uri: --&gt; OS::Name ) is export</code></pre>
+
+<p>The <code>gethost</code> function operates on host naming or address information and returns an <code>OS::Name</code>. An <code>OS::Name</code> is, minimally:</p>
+
+<pre><code>class OS::Name {
+  has Str $.name;
+  has OS::Addr $.addr;
+  has Array of Str @.aliases;
+  has Array of OS::Addr @.addrs;
+}</code></pre>
+
+<p>Such names can apply to anything which has a name that maps to an address, however, in this case the name is a hostname and the address is some sort of network identifier (e.g. an IPV4 address when resolving hosts that have IPV4 addresses).</p>
+
+<p>When stringified, an <code>OS::Name</code> yields its name. When stringified, an <code>OS::Addr</code> yields its address in an appropriate text format (e.g. &quot;10.1.2.3&quot; for an IPV4 address).</p>
+
+<p>The optional <code>type</code> adverb can be passed when resolving a hostname, and will filter the result to only those addresses that are of the appropriate address family. This feature may be supported by the underlying operating system, or Perl may emulate it.</p>
+
+<p>Examples:</p>
+
+<pre><code>say &quot;Connection from {$socket.peer.gethost}&quot;;
+my $address = gethost(&quot;foo.example.com&quot;).addr;
+my $hostname = gethost(:addr&lt;&quot;10.1.2.3&quot;&gt;);</code></pre>
+
+</dd>
+<dt id="chroot">chroot</dt>
+<dd>
+
+<pre><code>multi chroot ( Str $path = CALLER::&lt;$_&gt; --&gt; Bool )</code></pre>
+
+<p>On POSIX systems, changes the process context of the current process such that the &quot;root&quot; directory becomes <code>$path</code> and all rooted paths (those that begin with a leading path separator) are relative to that path. For security reasons, many operating systems limit this functionality to the superuser. The return value will be true on success.</p>
+
+</dd>
+<dt id="getlogin">getlogin</dt>
+<dd>
+
+<pre><code>multi getlogin ( --&gt; Str )</code></pre>
+
+<p>Returns the username of the account running the program. This may not be as secure as using <code>getpwuid</code> on some platforms.</p>
+
+</dd>
+<dt id="kill">kill</dt>
+<dd>
+
+<pre><code>multi kill ( OS::Signal $signal, Bool :$group, *@pids --&gt; Bool )
+multi method kill ( Proc::PID $pid: OS::Signal $signal?, Bool :$group --&gt; Bool )</code></pre>
+
+<p>Sends the given <code>$signal</code> to the process(es) given and returns a boolean value indicating success (true) if all of the processes existed and were sent the signal and failure (false) if any of the processes did not exist or the signal could not be delivered to them.</p>
+
+<p>The <code>$signal</code> can be initialized from an integer signal number or a string. Common signals are:</p>
+
+<pre><code>KILL - stop the process, do not allow it to exit gracefully
+TERM - stop the process, allow it to exit gracefully
+HUP  - Hangup, often used as a request to re-run from scratch
+STOP - Pause execution
+CONT - Continue after a STOP</code></pre>
+
+<p>Consult your operating system documentation for the full list of signal names and numbers. For compatibility, a signal name may be prefixed with &quot;SIG&quot;.</p>
+
+<p>The method form may omit the signal. In this case, the default signal is <code>&#39;TERM&#39;</code>.</p>
+
+<p>If the <code>:group</code> named parameter is passed, <code>kill</code> will attempt to send the signal to a process <i>group</i> rather than a single process. This functionality is platform-specific.</p>
+
+<p>The special signal <code>0</code> can be sent which does not actually deliver a signal at all, and is used to determine if processes are still running:</p>
+
+<pre><code>say &quot;Still running&quot; if $proc.kill(0);</code></pre>
+
+</dd>
+<dt id="run">run</dt>
+<dd>
+
+</dd>
+<dt id="shell">shell</dt>
+<dd>
+
+<pre><code>multi shell ( $expression,   :$cwd = $CWD, :%env = %*ENV --&gt; Proc )
+multi run   ( *$cmd, *@args, :$cwd = $CWD, :%env = %*ENV --&gt; Proc )</code></pre>
+
+<p><code>shell</code> and <code>run</code> execute an external program, and return control to the caller once the program has exited.</p>
+
+<p><code>shell</code> goes through the system shell (<code>cmd</code> on windows, <code>/bin/sh</code> on Unixish systems), thus interpreting all the usual shell meta characters.</p>
+
+<p><code>run</code> treats the first argument as an executable name, and the rest of the positional arguments as command line arguments that are passed to the executable without any processing (except that it encodes Strings to buffers first, as does <code>shell</code>).</p>
+
+<p>Both return a <code>Proc</code> object, which boolifies to <code>True</code> if the program had a successful exit and <code>False</code> otherwise. The <code>status</code> method on a <code>Proc</code> provides the exit code. If a <code>False</code> <code>Proc</code> is sunk, an exception will be thrown of type <code>X::Proc::Unsuccessful</code>.</p>
+
+<p>If you want to execute an external program asynchronously (as in, not waiting for it to be finished), you will need <code>Proc::Async</code>, as specced in <a>S17-concurrency</a>.</p>
+
+</dd>
+<dt id="runinstead">runinstead</dt>
+<dd>
+
+<pre><code>multi runinstead ( ; Str $path, *@args )
+multi runinstead ( ; Str $command )</code></pre>
+
+<p>Identical to <code>run</code> except that it never returns. The executed program replaces the currently running program in memory.</p>
+
+</dd>
+<dt id="syscall">syscall</dt>
+<dd>
+
+</dd>
+</dl>
+
+<h2 id="Concurrency">Concurrency</h2>
+
+<p>There are higher-level models of concurrency management in Perl (see <a>&quot;Concurrency&quot; in S17</a>). These functions are simply the lowest level tools</p>
+
+<dl>
+
+<dt id="fork">fork</dt>
+<dd>
+
+<pre><code>sub Processes::fork( --&gt; Proc )</code></pre>
+
+<p>Creates a copy of the current process. Both processes return from <code>fork</code>. The original process returns the <i>child</i> process as a <code>Proc</code> object. The newly created process returns the <i>parent</i> process as a <code>Proc</code> object. As with any Proc object, the child process object numifies to the process ID (OS dependent integer). However, the parent process object numifies to <code>0</code> so that the child and parent can distinguish each other.</p>
+
+<p>Typical usage would be:</p>
+
+<pre><code>if !defined(my $pid = fork) {
+  die &quot;Error calling fork: $!&quot;;
+} elsif $pid == 0 {
+  say &quot;I am the new child!&quot;;
+  exit 0;
+} else {
+  say &quot;I am the parent of {+$pid}&quot;;
+  wait();
+}</code></pre>
+
+</dd>
+<dt id="wait">wait</dt>
+<dd>
+
+<pre><code>multi method wait( Proc $process: *%options --&gt; Proc::Status )
+
+multi wait ( Proc $process = -1, *%options --&gt; Proc::Status )</code></pre>
+
+<p>Waits for a child process to terminate and returns the status object for the child. This status object will numify to the process ID of the child that exited.</p>
+
+<p>Important Proc::Status methods:</p>
+
+<pre><code>.exit - Numeric exit value
+.pid - Process ID
+.signal - Signal number if any, otherwise 0</code></pre>
+
+<p>For historical reasons there is a <code>.status</code> method which is equal to:</p>
+
+<pre><code>($status.exit +&lt; 8) +| $status.signal</code></pre>
+
+<p>If <code>$process</code> is supplied, then wait will only return when the given process has exited. Either a full <code>Proc</code> object can be passed, or just a numeric process ID. A <code>-1</code> explicitly indicates that wait should return immediately if any child process exits.</p>
+
+<p>When called in this way, the returned <code>Proc::Status</code> object will have a <code>.pid</code> of <code>-1</code> (which is also what it numifies to) if there was no such process to wait for.</p>
+
+<p>The named options include:</p>
+
+<dl>
+
+<dt id="blocking">blocking</dt>
+<dd>
+
+<p>Defaults to true. If set to false, this forces wait to return immediately.</p>
+
+</dd>
+<dt id="WNOHANG">WNOHANG</dt>
+<dd>
+
+<p>Exists for historical compatibility. <code>WNOHANG =</code> 1&gt; is identical to <code>blocking =</code> False&gt;.</p>
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+<h2 id="Pending-Apocalypse">Pending Apocalypse</h2>
+
+<p>The following functions are classified by Apocalypse/Synopsis numbers.</p>
+
+<dl>
+
+<dt id="A-S-:-OS-Interaction">A/S??: OS Interaction</dt>
+<dd>
+
+<p>chroot crypt getlogin /[get|set][pw|gr].*/ kill setpgrp setpriority times</p>
+
+<p>... These are probably going to be part of POSIX, automatically imported to GLOBAL <b>if</b> the platform is the right one</p>
+
+</dd>
+</dl>
+
+<h2 id="Default-Functions">Default Functions</h2>
+
+<p>These functions are exported into the default namespace</p>
+
+<dl>
+
+<dt id="all----see-S32-setting-library-Containers.pod">all -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="any----see-S32-setting-library-Containers.pod">any -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="cat----see-S32-setting-library-Containers.pod">cat -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="categorize----see-S32-setting-library-Containers.pod">categorize -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="classify----see-S32-setting-library-Containers.pod">classify -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="defined----see-S32-setting-library-Basics.pod">defined -- see S32-setting-library/Basics.pod</dt>
+<dd>
+
+</dd>
+<dt id="grep----see-S32-setting-library-Containers.pod">grep -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="first----see-S32-setting-library-Containers.pod">first -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="join----see-S32-setting-library-Containers.pod">join -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="keys----see-S32-setting-library-Containers.pod">keys -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="kv----see-S32-setting-library-Containers.pod">kv -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="map----see-S32-setting-library-Containers.pod">map -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="max----see-S32-setting-library-Containers.pod">max -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="min----see-S32-setting-library-Containers.pod">min -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="none----see-S32-setting-library-Containers.pod">none -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="one----see-S32-setting-library-Containers.pod">one -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="pairs----see-S32-setting-library-Containers.pod">pairs -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="pick----see-S32-setting-library-Containers.pod">pick -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="print----see-S32-setting-library-IO.pod">print -- see S32-setting-library/IO.pod</dt>
+<dd>
+
+</dd>
+<dt id="printf----see-S32-setting-library-IO.pod">printf -- see S32-setting-library/IO.pod</dt>
+<dd>
+
+</dd>
+<dt id="reduce----see-S32-setting-library-Containers.pod">reduce -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="reverse----see-S32-setting-library-Containers.pod">reverse -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="roundrobin----see-S32-setting-library-Containers.pod">roundrobin -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="say----see-S32-setting-library-IO.pod">say -- see S32-setting-library/IO.pod</dt>
+<dd>
+
+</dd>
+<dt id="shape----see-S32-setting-library-Containers.pod">shape -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="sort----see-S32-setting-library-Containers.pod">sort -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="srand----see-S32-setting-library-Numeric.pod">srand -- see S32-setting-library/Numeric.pod</dt>
+<dd>
+
+</dd>
+<dt id="undefine----see-S32-setting-library-Basics.pod">undefine -- see S32-setting-library/Basics.pod</dt>
+<dd>
+
+</dd>
+<dt id="uri----see-S32-setting-library-IO.pod">uri -- see S32-setting-library/IO.pod</dt>
+<dd>
+
+</dd>
+<dt id="values----see-S32-setting-library-Containers.pod">values -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+<dt id="warn----see-S32-setting-library-Any.pod">warn -- see S32-setting-library/Any.pod</dt>
+<dd>
+
+</dd>
+<dt id="zip----see-S32-setting-library-Containers.pod">zip -- see S32-setting-library/Containers.pod</dt>
+<dd>
+
+</dd>
+</dl>
+
+<h2 id="Non-default-Functions">Non-default Functions</h2>
+
+<p>These functions which existed in Perl 5 still exist but are not part of the default namespace any more.</p>
+
+<h3 id="Container">Container</h3>
+
+<p>The following functions can now be found in or replaced by something in the Container modules.</p>
+
+<p>delete, exists, pop, push, shift, splice, unshift</p>
+
+<h3 id="Numeric">Numeric</h3>
+
+<p>See <a>&quot;Numeric&quot; in S32</a>.</p>
+
+<h3 id="IO">IO</h3>
+
+<p>The following functions can now be found in or replaced by something in the IO modules.</p>
+
+<p>accept, bind, binmode, chdir, chmod, chown, close, closedir, connect eof, fcntl, fileno, flock, getc, getsockname, getsockopt, glob, ioctl, link, listen lstat, mkdir, open, opendir, pipe, print, printf, read, readdir, readline, readlink readpipe, recv, rename, rewinddir, rmdir, say, seek, seekdir, select, send, setsockopt shutdown, socket, socketpair, stat, symlink, sysopen, sysread, sysseek syswrite, tell, telldir, truncate, umask, unlink</p>
+
+<h3 id="Temporal">Temporal</h3>
+
+<p>The following functions can now be found in or replaced by something in the Temporal modules.</p>
+
+<p>gmtime, localtime, time</p>
+
+<h3 id="String">String</h3>
+
+<p>The following functions can now be found in or replaced by something in the String module.</p>
+
+<p>chop, chomp, index, lc, pack, rindex, split, sprintf, substr, uc, ucfirst, unpack</p>
+
+<h2 id="Obsolete-Functions">Obsolete Functions</h2>
+
+<p>Some of these are obsoleted only as general functions, and are still available by using the right packages. Others are obsoleted in that they&#39;re keywords, rather than functions (these are in their own section, below).</p>
+
+<dl>
+
+<dt id="pod">%</dt>
+<dd>
+
+<pre><code>$num1 % $num2</code></pre>
+
+<p>Does a floating point modulo operation, i.e. 5.5 % 1 == 0.5 and 5 % 2.5 == 0.</p>
+
+</dd>
+<dt id="dbmopen-dbmclose">dbmopen, dbmclose</dt>
+<dd>
+
+<pre><code>use DB_File;</code></pre>
+
+</dd>
+<dt id="dump">dump</dt>
+<dd>
+
+<p>Dumped. Restoring from core dumps is in any event not very useful on modern virtual-memory operating systems. Startup acceleration should be accomplished using a precompiler of some kind (details will be very implementation specific), or a pre-forking daemon such as Perl 5&#39;s App::Persistent (which will be an external module when it is ported).</p>
+
+</dd>
+<dt id="each">each</dt>
+<dd>
+
+<p>See .pairs() method, above.</p>
+
+</dd>
+<dt id="endpwent-endgrent-endservent-endprotoent-endnetent-endhostent">endpwent, endgrent, endservent, endprotoent, endnetent, endhostent</dt>
+<dd>
+
+<p>The NameServices role in S16 covers most of these.</p>
+
+</dd>
+<dt id="format-formline">format, formline</dt>
+<dd>
+
+<p>See Exegesis 7.</p>
+
+</dd>
+<dt id="getgrgid-getgrnam-getpwnam-getpwuid">getgrgid, getgrnam, getpwnam, getpwuid</dt>
+<dd>
+
+<p>The User and Group roles in S16 cover most of these.</p>
+
+</dd>
+<dt id="getpwent-getgrent-getservent-getnetent-gethostent">getpwent, getgrent, getservent, getnetent, gethostent</dt>
+<dd>
+
+<p>The NameServices role in S16 covers most of these.</p>
+
+</dd>
+<dt id="length">length()</dt>
+<dd>
+
+<p>This word is banned in Perl 6. You must specify units. In practice, this probably means you want Str.chars(), although it could be Str.bytes(), or even something else. See S32-setting-library/String for details.</p>
+
+</dd>
+<dt id="lcfirst">lcfirst</dt>
+<dd>
+
+<p>Retired due to lack of use case</p>
+
+</dd>
+<dt id="msgctl-msgget-msgrcv-msgsnd">msgctl, msgget, msgrcv, msgsnd</dt>
+<dd>
+
+<p>See IPC::SysV</p>
+
+</dd>
+<dt id="local">local</dt>
+<dd>
+
+<p>Replaced by <code>temp</code> which, unlike <code>local</code>, defaults to not changing the value.</p>
+
+</dd>
+<dt id="lock">lock</dt>
+<dd>
+
+<p>See <a>&quot;Concurrency&quot; in S17</a>. <code>lock</code> has been replaced by <code>Lock.new</code> and methods on the <code>Lock</code> object.</p>
+
+</dd>
+<dt id="quotemeta">quotemeta</dt>
+<dd>
+
+<p>Because regex escaping metacharacters can easily be solved by quotes (<a>&quot;Simplified lexical parsing of patterns&quot; in S05</a>), and variables are not automatically interpolated (<a>&quot;Variable (non-)interpolation&quot; in S05</a>), <code>quotemeta</code> is no longer needed.</p>
+
+<p>Shell escaping should be handled by passing arguments to <a>run</a>, or with code that speaks the language of a specific shell.</p>
+
+</dd>
+<dt id="pos">pos</dt>
+<dd>
+
+<p>There is no <code>pos</code> function in Perl 6 because that would not allow a string to be shared among threads. Generally you want to use <code>$/.to</code> for that now, or keep your own position variable as a lexical.</p>
+
+</dd>
+<dt id="prototype">prototype</dt>
+<dd>
+
+<pre><code>&amp;func.meta.signature;
+&amp;func.^signature;</code></pre>
+
+</dd>
+<dt id="ref">ref</dt>
+<dd>
+
+<p>There is no ref() any more, since it was almost always used to get the type name in Perl 5. If you really want the type name, you can use <code>$var.WHAT.perl</code>. If you really want P5 ref semantics, use <code>Perl5::p5ref</code>.</p>
+
+<p>But if you&#39;re just wanting to test against a type, you&#39;re likely better off performing an <code>isa</code> or <code>does</code> or <code>can</code>, or just <code>$var ~~ TYPE</code>.</p>
+
+</dd>
+<dt id="reset">reset</dt>
+<dd>
+
+<p>Was there a <i>good</i> use for this?</p>
+
+</dd>
+<dt id="semctl-semget-semop">semctl, semget, semop</dt>
+<dd>
+
+<p>See IPC::SysV;</p>
+
+</dd>
+<dt id="setpwent-setgrent-setservent-setprotoent-setnetent-sethostent">setpwent, setgrent, setservent, setprotoent, setnetent, sethostent</dt>
+<dd>
+
+<p>The NameServices role in S16 covers most of these.</p>
+
+</dd>
+<dt id="shmctl-shmget-shmread-shmwrite">shmctl, shmget, shmread, shmwrite</dt>
+<dd>
+
+<p>See IPC::SysV;</p>
+
+</dd>
+<dt id="study">study</dt>
+<dd>
+
+<p>Algorithm was too Anglo-centric. Could be brought back if generalized somehow.</p>
+
+</dd>
+<dt id="tie-tied">tie, tied</dt>
+<dd>
+
+<p>These are replaced by container types. The compiler is free to assume that any lexical variable is never going to change its container type unless some representation is made to that effect in the declaration. Note: P5&#39;s tied() is roughly replaced by P6&#39;s variable().</p>
+
+<p>XXX Examples?</p>
+
+<p>my $foo is ....? is tie the meta operation on the container type for &#39;rebless&#39; - macro tie ( $var, $class, *@args ) { CODE { variable($var).meta.rebless( $class, *@args ) } } )</p>
+
+<p>endXXX</p>
+
+</dd>
+<dt id="untie">untie</dt>
+<dd>
+
+<p>See notes on &quot;tie&quot;, above, but basically these are replaced with container classes.</p>
+
+</dd>
+<dt id="vec">vec</dt>
+<dd>
+
+<p>Should replace <code>vec</code> with declared buffer/array of <code>bit</code>, <code>uint2</code>, <code>uint4</code>, etc.</p>
+
+</dd>
+<dt id="waitpid">waitpid</dt>
+<dd>
+
+<p><code>wait</code> can now be called with or without an optional process/pid.</p>
+
+</dd>
+<dt id="write">write</dt>
+<dd>
+
+<p>See Exegesis 7.</p>
+
+</dd>
+</dl>
+
+<h3 id="Keywords">Keywords</h3>
+
+<p>The following were listed in Perl 5&#39;s perlfunc, but should now be considered keywords rather than functions.</p>
+
+<p>last, my, next, no, our, package, return, sub, use</p>
+
+<h1 id="Default-Export-Questions">Default Export Questions</h1>
+
+<p>Not sure whether these are exported by default or not. Also, many may no longer exist; if so, they should be entered in the &quot;Obsolete&quot; section.</p>
+
+<dl>
+
+<dt id="Signal-related">Signal-related</dt>
+<dd>
+
+<p>alarm kill</p>
+
+</dd>
+<dt id="OS-or-library-related">OS or library related</dt>
+<dd>
+
+<pre><code>chroot
+crypt
+getlogin
+getpeername -- should this go on Pipe?</code></pre>
+
+<p>OS objects:</p>
+
+<pre><code>--Process
+getpgrp
+getppid
+getpriority
+setpgrp
+setpriority
+
+--Service
+getservbyname
+getservbyport
+
+--Protocol
+getprotobyname
+getprotobynumber
+
+--Network
+getnetbyaddr
+getnetbyname
+
+--Host
+gethostbyaddr
+gethostbyname</code></pre>
+
+</dd>
+<dt id="Flow-control">Flow control</dt>
+<dd>
+
+<p>succeed proceed redo</p>
+
+</dd>
+<dt id="Other">Other</dt>
+<dd>
+
+<p>caller chr die do EVAL exec exit fork goto hex import int oct ord require scalar sleep state syscall system times utime wait</p>
+
+</dd>
+</dl>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Rod Adams &lt;rod@rodadams.net&gt;
+Larry Wall
+Aaron Sherman &lt;ajs@ajs.com&gt;
+Mark Stosberg &lt;mark@summersault.com&gt;
+Carl M&#xE4;sak &lt;cmasak@gmail.com&gt;
+Moritz Lenz &lt;moritz@faui2k3.org&gt;
+Tim Nelson &lt;wayland@wayland.id.au&gt;
+Carlin Bingham &lt;carlin@theintersect.org&gt;
+Elizabeth Mattijsen &lt;liz@wenzperl.nl&gt;
+Brent Laabs &lt;bslaabs@gmail.com&gt;</code></pre>
+
+
+</body>
+
+</html>
+
+

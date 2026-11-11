@@ -1,0 +1,1073 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S17-concurrency</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#Design-Philosophy">Design Philosophy</a>
+    <ul>
+      <li><a href="#Focus-on-composability">Focus on composability</a></li>
+      <li><a href="#Boundaries-between-synchronous-and-asynchronous-should-be-explicit">Boundaries between synchronous and asynchronous should be explicit</a></li>
+      <li><a href="#Implicit-parallelism-is-OK">Implicit parallelism is OK</a></li>
+      <li><a href="#Make-the-hard-things-possible">Make the hard things possible</a></li>
+    </ul>
+  </li>
+  <li><a href="#Schedulers">Schedulers</a></li>
+  <li><a href="#Promises">Promises</a></li>
+  <li><a href="#Channels">Channels</a></li>
+  <li><a href="#Supplies">Supplies</a></li>
+  <li><a href="#System-events-exposed-as-Supplies">System events exposed as Supplies</a></li>
+  <li><a href="#I-O-features-exposed-as-Supplies">I/O features exposed as Supplies</a></li>
+  <li><a href="#Inter-Process-Communication-exposed-as-Promises-and-Supplies">Inter-Process Communication exposed as Promises and Supplies</a></li>
+  <li><a href="#The-Event-Loop">The Event Loop</a>
+    <ul>
+      <li><a href="#Threads">Threads</a></li>
+      <li><a href="#Atomic-Compare-and-Swap">Atomic Compare and Swap</a></li>
+    </ul>
+  </li>
+  <li><a href="#Low-level-primitives">Low-level primitives</a>
+    <ul>
+      <li><a href="#Locks">Locks</a></li>
+      <li><a href="#Semaphore">Semaphore</a></li>
+    </ul>
+  </li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>Synopsis 17: Concurrency</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 3 Nov 2013
+
+Last Modified: 27 December 2014
+Version: 25</code></pre>
+
+<p>This synopsis is based around the concurrency primitives and tools currently being implemented in Rakudo on MoarVM and the JVM. It covers both things that are already implemented today, in addition to things expected to be implemented in the near future (where &quot;near&quot; means O(months)).</p>
+
+<h1 id="Design-Philosophy">Design Philosophy</h1>
+
+<h2 id="Focus-on-composability">Focus on composability</h2>
+
+<p>Perl 6 generally prefers constructs that compose well, enabling large problems to be solved by putting together solutions for lots of smaller problems. This also helps make it easier to extend and refactor code.</p>
+
+<p>Many common language features related to parallel and asynchronous programming lack composability. For example:</p>
+
+<ul>
+
+<li><p>Locks do not compose, since two independently correct operations using locks may deadlock when performed together.</p>
+
+</li>
+<li><p>Callback-centric approaches tend to compose badly, with chains of asynchronous operations typically leading to deeply nested callbacks. This essentially is just leaving the programmer to do a CPS transform of their own logical view of the program by hand.</p>
+
+</li>
+<li><p>Directly spawning threads on a per-component basis tends to compose badly, as when a dozen such components are used together the result is a high number of threads with no ability to centrally schedule or handle errors.</p>
+
+</li>
+</ul>
+
+<p>In Perl 6, concurrency features aimed at typical language users should have good composability properties, both with themselves and also with other language features.</p>
+
+<h2 id="Boundaries-between-synchronous-and-asynchronous-should-be-explicit">Boundaries between synchronous and asynchronous should be explicit</h2>
+
+<p>Asynchrony happens when we initiate an operation, then continue running our own idea of &quot;next thing&quot; without waiting for the operation to complete. This differs from synchronous programming, where calling a sub or method causes the caller to wait for a result before continuing.</p>
+
+<p>The vast majority of programmers are much more comfortable with synchrony, as in many senses it&#39;s the &quot;normal thing&quot;. As soon as we have things taking place asynchronously, there is a need to coordinate the work, and doing so tends to be domain specific. Therefore, placing the programmer in an asynchronous situation when they didn&#39;t ask for it is likely to lead to confusion and bugs. We should try to make places where asynchrony happens clear.</p>
+
+<p>It&#39;s also worthwhile trying to make it easy to keep asynchronous things flowing asynchronously. While synchronous code is pull-y (for example, eating its way through iterable things, blocking for results), asynchronous code is push-y (results get pushed to things that know what to do next).</p>
+
+<p>Places where we go from synchronous to asynchronous, or from asynchronous to synchronous, are higher risk areas for bugs and potential bottlenecks. Thus, Perl 6 should try to provide features that help minimize the need to make such transitions.</p>
+
+<h2 id="Implicit-parallelism-is-OK">Implicit parallelism is OK</h2>
+
+<p>Parallelism is primarily about taking something we could do serially and using multiple CPU cores in order to get to a result more quickly. This leads to a very nice property: a parallel solution to a problem should give the same answer as a serial solution.</p>
+
+<p>While under the hood there is asynchrony and the inherent coordination it requires, on the outside a problem solved using parallel programming is still, when taken as a whole, a single, synchronous operation.</p>
+
+<p>Elsewhere in the specification, Perl 6 provides several features that allow the programmer to indicate that parallelizing an operation will produce the same result as evaluating it serially:</p>
+
+<ul>
+
+<li><p>Hyper operators (<a>&quot;Hyper operators&quot; in S03</a>) express that parallel operator application is safe.</p>
+
+</li>
+<li><p>Junctions (<a>&quot;Junctions&quot; in S09</a>) may auto-thread in parallel.</p>
+
+</li>
+<li><p>Feeds (<a>&quot;Feed operators&quot; in S06</a>) form pipelines and express that the stages may be executed in parallel in a producer-consumer style relationship (though each stage is in itself not parallelized).</p>
+
+</li>
+<li><p><code>hyper</code> and <code>race</code> list operators (<a>&quot;The hyper operator&quot; in S02</a>) express that iteration may be done in parallel; this is a generalization of hyper operators.</p>
+
+</li>
+</ul>
+
+<h2 id="Make-the-hard-things-possible">Make the hard things possible</h2>
+
+<p>The easy things should be easy, and able to be built out of primitives that compose nicely. However, such things have to be built out of what VMs and operating systems provide: threads, atomic instructions (such as CAS), and concurrency control constructs such as mutexes and semaphores. Perl 6 is meant to last for decades, and the coming decades will doubtless bring new ways do do parallel and asynchronous programming that we do not have today. They will still, however, almost certainly need to be built out of what is available.</p>
+
+<p>Thus, the primitive things should be provided for those who need to work on such hard things. Perl 6 should not hide the existence of OS-level threads, or fail to provide access to lower level concurrency control constructs. However, they should be clearly documented as <i>not</i> the way to solve the majority of problems.</p>
+
+<h1 id="Schedulers">Schedulers</h1>
+
+<p>Schedulers lie at the heart of all concurrency in Perl 6. While most users are unlikely to immediately encounter schedulers when starting to use Perl 6&#39;s concurrency features, many of them are implemented in terms of it. Thus, they will be described first here to avoid lots of forward references.</p>
+
+<p>A scheduler is something that does the <code>Scheduler</code> role. Its responsibility is taking code objects representing tasks that need to be performed and making sure they get run, as well as handling any time-related operations (such as, &quot;run this code every second&quot;).</p>
+
+<p>The current default scheduler is available as <code>$*SCHEDULER</code>. If no such dynamic variable has been declared, then <code>$PROCESS::SCHEDULER</code> is used. This defaults to an instance of <code>ThreadPoolScheduler</code>, which maintains a pool of threads and distributes scheduled work amongst them. Since the scheduler is dynamically scoped, this means that test scheduler modules can be developed that poke a <code>$*SCHEDULER</code> into <code>EXPORT</code>, and then provide the test writer with control over time.</p>
+
+<p>The <code>cue</code> method takes a <code>Callable</code> object and schedules it.</p>
+
+<pre><code>$*SCHEDULER.cue: { say &quot;Golly, I got scheduled!&quot; }</code></pre>
+
+<p>Various options may be supplied as named arguments. (All references to time are taken to be in seconds, which may be fractional.) You may schedule an event to fire off after some number of seconds:</p>
+
+<pre><code>$*SCHEDULER.cue: in=&gt;10, { say &quot;10s later&quot; }</code></pre>
+
+<p>or at a given absolute time, specified as an <code>Instant</code>:</p>
+
+<pre><code>$*SCHEDULER.cue: at=&gt;$instant, { say &quot;at $instant&quot; }</code></pre>
+
+<p>If a scheduled item dies, the scheduler will catch this exception and pass it to a <code>handle_uncaught</code> method, a default implementation of which is provided by the <code>Scheduler</code> role. This by default will report the exception and cause the entire application to terminate. However, it is possible to replace this:</p>
+
+<pre><code>$*SCHEDULER.uncaught_handler = sub ($exception) {
+    $logger.log_error($exception);
+}</code></pre>
+
+<p>For more fine-grained handling, it is possible to schedule code along with a code object to be invoked with the thrown exception if it dies:</p>
+
+<pre><code>$*SCHEDULER.cue:
+    { upload_progress($stuff) },
+    catch =&gt; -&gt; $ex { warn &quot;Could not upload latest progress&quot; }</code></pre>
+
+<p>Use <code>:every</code> to schedule a task to run at a fixed interval, possibly with a delay before the first scheduling.</p>
+
+<pre><code># Every second, from now
+$*SCHEDULER.cue: :every(1), { say &quot;Oh wow, a kangaroo!&quot; };
+
+# Every 0.5s, but don&#39;t start for 2s.
+$*SCHEDULER.cue: { say &quot;Kenya believe it?&quot; }, :every(0.5), :in(2);</code></pre>
+
+<p>Since this will cause the given task to be executed at the given interval ad infinitum, there are two ways to make sure the scheduling of the task is halted at a future time. The first is provided by specifying the <code>:times</code> parameter in the .cue:</p>
+
+<pre><code># Every second, from now, but only 42 times
+$*SCHEDULER.cue: :every(1), :times(42), { say &quot;Oh wow, a kangaroo!&quot; };</code></pre>
+
+<p>The second is by specifying code that will be checked at the end of each interval. The task will be stopped as soon as it returns a True value. You can do this with the <code>:stop</code> parameter.</p>
+
+<pre><code># Every second, from now, until stopped
+my $stop;
+$*SCHEDULER.cue: :every(1), :stop({$stop}), { say &quot;Oh wow, a kangaroo!&quot; };
+sleep 10;
+$stop = True;  # task stopped after 10 seconds</code></pre>
+
+<p>The <code>.cue</code> method returns a <code>Cancellation</code> object, which can also be used to stop a repeating cue:</p>
+
+<pre><code>my $c = $*SCHEDULER.cue: :every(1), { say &quot;Oh wow, a kangaroo!&quot; };
+sleep 10;
+$c.cancel;  # task stopped after 10 seconds</code></pre>
+
+<p>Schedulers also provide counts of the number of operations in various states:</p>
+
+<pre><code>say $*SCHEDULER.loads;</code></pre>
+
+<p>This returns, in order, the number of cues that are not yet runnable due to delays, the number of cues that are runnable but not yet assigned to a thread, and the number of cues that are now assigned to a thread (and presumably running). [Conjecture: perhaps these should be separate methods.]</p>
+
+<p>Schedulers may optionally provide further introspection in order to support tools such as debuggers.</p>
+
+<p>There is also a <code>CurrentThreadScheduler</code>, which always schedules things on the current thread. It provides the same methods, just no concurrency, and any exceptions are thrown immediately. This is mostly useful for forcing synchrony in places that default to asynchrony. (Note that <code>.loads</code> can never return anything but 0 for the currently running cues, since they&#39;re waiting on the current thread to stop scheduling first!)</p>
+
+<h1 id="Promises">Promises</h1>
+
+<p>A <code>Promise</code> is a synchronization primitive for an asynchronous piece of work that will produce a single result (thus keeping the promise) or fail in some way (thus breaking the promise).</p>
+
+<p>The simplest way to use a <code>Promise</code> is to create one:</p>
+
+<pre><code>my $promise = Promise.new;</code></pre>
+
+<p>And then later <code>keep</code> it:</p>
+
+<pre><code>$promise.keep;      # True
+$promise.keep(42);  # a specific return value for kept Promise</code></pre>
+
+<p>Or <code>break</code> it:</p>
+
+<pre><code>$promise.break;                             # False
+$promise.break(X::Some::Problem.new);       # With exception
+$promise.break(&quot;I just couldn&#39;t do it&quot;);    # With message</code></pre>
+
+<p>The current status of a <code>Promise</code> is available through the <code>status</code> method, which returns an element from the <code>PromiseStatus</code> enumeration.</p>
+
+<pre><code>enum PromiseStatus (:Planned(0), :Kept(1), :Broken(2));</code></pre>
+
+<p>The result itself can be obtained by calling <code>result</code>. If the <code>Promise</code> was already kept, the result is immediately returned. If the <code>Promise</code> was broken then the exception that it was broken with is thrown. If the <code>Promise</code> is not yet kept or broken, then the caller will block until this happens.</p>
+
+<p>A <code>Promise</code> will boolify to whether the <code>Promise</code> is already kept or broken. There is also an <code>cause</code> method for extracting the exception from a <code>Broken</code> <code>Promise</code> rather than having it thrown.</p>
+
+<pre><code>if $promise {
+    if $promise.status == Kept {
+        say &quot;Kept, result = &quot; ~ $promise.result;
+    }
+    else {
+        say &quot;Broken because &quot; ~ $promise.cause;
+    }
+}
+else {
+    say &quot;Still working!&quot;;
+}</code></pre>
+
+<p>You can also simply use a switch:</p>
+
+<pre><code>given $promise.status {
+    when Planned { say &quot;Still working!&quot; }
+    when Kept    { say &quot;Kept, result = &quot;, $promise.result }
+    when Broken  { say &quot;Broken because &quot;, $promise.cause }
+}</code></pre>
+
+<p>There are various convenient &quot;factory&quot; methods on <code>Promise</code>. The most common is <code>start</code>.</p>
+
+<pre><code>my $p = Promise.start(&amp;do_hard_calculation);</code></pre>
+
+<p>This creates a <code>Promise</code> that runs the supplied code, and calls <code>keep</code> with its result. If the code throws an exception, then <code>break</code> is called with the <code>Exception</code>. Most of the time, however, the above is simply written as:</p>
+
+<pre><code>my $p = start {
+    # code here
+}</code></pre>
+
+<p>Which is implemented by calling <code>Promise.start</code>.</p>
+
+<p>There is also a method to create a <code>Promise</code> that is kept after a number of seconds, or at a specific time:</p>
+
+<pre><code>my $kept_in_10s      = Promise.in(10);
+my $kept_in_duration = Promise.in($duration);
+my $kept_at_instant  = Promise.at($instant);</code></pre>
+
+<p>The <code>result</code> is always <code>True</code> and such a <code>Promise</code> can never be broken. It is mostly useful for combining with other promises.</p>
+
+<p>There are also a couple of <code>Promise</code> combinators. The <code>anyof</code> combinator creates a <code>Promise</code> that is kept whenever any of the specified <code>Promise</code>s are kept. If the first promise to produce a result is instead broken, then the resulting <code>Promise</code> is also broken. The cause is passed along. When the <code>Promise</code> is kept, it has a <code>True</code> result.</p>
+
+<pre><code>my $calc     = start { ... }
+my $timeout  = Promise.in(10);
+my $timecalc = Promise.anyof($calc, $timeout);</code></pre>
+
+<p>There is also an <code>allof</code> combinator, which creates a <code>Promise</code> that will be kept when all of the specified <code>Promise</code>s are kept, or broken if any of them are broken.</p>
+
+<p>[Conjecture: there should be infix operators for these resembling the junctionals.]</p>
+
+<p>The <code>then</code> method on a <code>Promise</code> is used to request that a certain piece of code should be run, receiving the <code>Promise</code> as an argument, when the <code>Promise</code> is kept or broken. If the <code>Promise</code> is already kept or broken, the code is scheduled immediately. It is possible to call <code>then</code> more than once, and each time it returns a <code>Promise</code> representing the completion of both the original <code>Promise</code> as well as the code specified in <code>then</code>.</p>
+
+<pre><code>my $feedback_promise = $download_promise.then(-&gt; $res {
+    given $res.status {
+        when Kept   { say &quot;File $res.result().name() download&quot; }
+        when Broken { say &quot;FAIL: $res.cause()&quot;                 }
+    }
+});</code></pre>
+
+<p>[Conjecture: this needs better syntax to separate the &quot;then&quot; policies from the &quot;else&quot; policies (and from &quot;catch&quot; policies?), and to avoid a bunch of switch boilerplate. We already know the givens here...]</p>
+
+<p>One risk when working with <code>Promise</code>s is that another piece of code will sneak in and keep or break a <code>Promise</code> it should not. The notion of a promise is user-facing. To instead represent the promise from the viewpoint of the promiser, the various built-in <code>Promise</code> factory methods and combinators use <code>Promise::Vow</code> objects to represent that internal resolve to fulfill the promise. (&quot;I have vowed to keep my promise to you.&quot;) The <code>vow</code> method on a <code>Promise</code> returns an object with <code>keep</code> and <code>break</code> methods. It can only be called once during a <code>Promise</code> object&#39;s lifetime. Since <code>keep</code> and <code>break</code> on the <code>Promise</code> itself just delegate to <code>self.vow.keep(...)</code> or <code>self.vow.break(...)</code>, obtaining the vow before letting the <code>Promise</code> escape to the outside world is a way to take ownership of the right to keep or break it. For example, here is how the <code>Promise.in</code> factory is implemented:</p>
+
+<pre><code>method in(Promise:U: $seconds, :$scheduler = $*SCHEDULER) {
+    my $p = Promise.new(:$scheduler);
+    my $v = $p.vow;
+    $scheduler.cue: { $v.keep(True) }, :in($seconds);
+    $p;
+}</code></pre>
+
+<p>The <code>await</code> function is used to wait for one or more <code>Promise</code>s to produce a result.</p>
+
+<pre><code>my ($a, $b) = await $p1, $p2;</code></pre>
+
+<p>This simply calls <code>result</code> on each of the <code>Promise</code>s, so any exception will be thrown.</p>
+
+<h1 id="Channels">Channels</h1>
+
+<p>A <code>Channel</code> is essentially a concurrent queue. One or more threads can put values into the <code>Channel</code> using <code>send</code>:</p>
+
+<pre><code>my $c = Channel.new;
+$c.send($msg);</code></pre>
+
+<p>The call to <code>.send</code> does not block.</p>
+
+<p>Meanwhile, other threads can <code>.receive</code> the values:</p>
+
+<pre><code>my $msg = $c.receive;</code></pre>
+
+<p>The <code>.receive</code> call does block. Alternatively, the <code>.poll</code> method takes a message from the channel if one is there or immediately returns <code>Nil</code> if nothing is there. Only one call to <code>.receive</code> or <code>.poll</code> returns per call of <code>.send</code>, and which listening thread receives each value is left up to the implementation&#39;s scheduler.</p>
+
+<p>Channels are ideal for producer/consumer scenarios, and since there can be many senders and many receivers, they adapt well to scaling certain pipeline stages out over multiple workers also. [Conjectural: The two feed operators <code>==&gt;</code> and <code>&lt;==</code> are implemented using Channel to connect each of the stages.]</p>
+
+<p>A <code>Channel</code> may be &quot;forever&quot;, but it is possible to close it to further sends by telling it to <code>close</code>:</p>
+
+<pre><code>$c.close();</code></pre>
+
+<p>Trying to <code>send</code> any further messages on a closed channel will throw the <code>X::Channel::SendOnDone</code> exception. Closing a channel has no effect on the receiving end until all sent values have been received. At that point, any further calls to receive will throw <code>X::Channel::ReceiveOnDone</code>. The <code>closed</code> method returns a <code>Promise</code> that is kept when a sender has called <code>close</code> and all sent messages have been received. Note that multiple calls to the same channel&#39;s <code>closed</code> method return the same promise, not a new one.</p>
+
+<p>Like <code>.close</code>, calling <code>.fail</code> will close the channel. However this represents an abnormal termination, and so, the method must be provided an exception which should be thrown instead of <code>X::Channel::ReceiveOnDone</code>.</p>
+
+<p>A <code>Promise</code> may be obtained from a <code>Channel</code> via the <code>.closed</code> method. This <code>Promise</code> will be kept when the <code>Channel</code> is closed or broken if it is failed.</p>
+
+<p>A <code>whenever</code> clause (described below) on a <code>Channel</code> will fire for each received value, and may also mark the whenever as &quot;done&quot; using the same criteria as <code>.closed</code>, so it can also be used in order to write a reactor to receive from a channel until it is closed:</p>
+
+<pre><code>react {
+    whenever $channel {
+        &quot;Got a $_&quot;.say;
+    }
+}
+&quot;Done&quot;.say;</code></pre>
+
+<p>A <code>whenever</code> clause on a <code>Channel</code> competes for values inside the scheduler alongside any <code>.receive</code> and <code>.poll</code> calls on that <code>Channel</code> from other threads. This also is true when the clause is part of a <code>supply</code> block (described below).</p>
+
+<p>A <code>Channel</code> in list context will iterate all received values lazily, and stop iterating when the channel is closed:</p>
+
+<pre><code>for @$channel -&gt; $val { ... }
+for $channel.list -&gt; $val { ... }</code></pre>
+
+<p>Note that this is not a combinator, but a means for transfering data from the reactive realm to the lazy realm. Some reasonable amount of buffering is assumed between the two. Just like all the above constructs, it competes for values in the scheduler against any other readers.</p>
+
+<h1 id="Supplies">Supplies</h1>
+
+<p>Channels are good for producer/consumer scenarios, but because each worker blocks on receive, it is not such an ideal construct for doing fine-grained processing of asynchronously produced streams of values. Additionally, there can only be one receiver for each value. Supplies exist to address both of these issues.</p>
+
+<p>A <code>Supply</code> pushes or pumps values to one or more receivers who have registered their interest, by (often indirecty) calling the <code>.tap</code> method on the <code>Supply</code>. This returns a <code>Tap</code> object unique to the receiver, which one may then <code>.close</code> to tell the <code>Supply</code> that the receiver is no longer interested. Note that this does <b>not</b> happen automatically if the <code>Tap</code> is thrown away, as the <code>Supply</code> also keeps a reference to the <code>Tap</code>. The <code>.tap</code> method takes up to three callables as arguments, one block and two optional named arguments:</p>
+
+<pre><code>$supply.tap: -&gt; $value { say &quot;Got a $value&quot; },
+    done =&gt; { say &quot;Reached the end&quot; },
+    quit =&gt; {
+        when X::FooBar { die &quot;Major oopsie&quot; };
+        default        { warn &quot;Supply shut down early: $_&quot; }
+    }</code></pre>
+
+<p>The first unnamed closure is known as the <code>emit</code> closure. It is invoked whenever a value is emitted into the thing that has been tapped. The optional named parameter <code>done</code> specifies the code to be invoked when all expected values have been produced and no more values will be emitted. The optional named parameter <code>quit</code> specifies the code to be invoked if there is an error. This also means there will be no further values.</p>
+
+<p>For the same reasons that we have <code>Vow</code>s for <code>Promise</code>s, supplies are split into a <code>Supply</code> role and a <code>Supplier</code> role. The <code>Supplier</code> role has a <code>.Supply</code> method used to create a live <code>Supply</code>, and <code>emit</code>, <code>done</code>, and <code>quit</code> methods which send the corresponding events to any <code>Supply</code> objects so created. A <code>Supplier</code> is not tapped directly. The <code>Supply</code> role does not have <code>emit</code>, <code>done</code>, or <code>quit</code> methods, and may be tapped. This allows the provider of a <code>Supply</code>, if they so desire, to be sure that one user cannot inject data to other users of a <code>Supply</code>. Multiple supplies may be created from a <code>Supplier</code>, and all taps of all such supplies receive events sent using said <code>Supplier</code>.</p>
+
+<pre><code>my $e = Supplier.new;
+my $y = $e.Supply;
+
+my $t1 = $y.tap({ say $_ });
+$e.emit(1);                              # 1\n
+$e.emit(2);                              # 2\n
+
+my $t2 = $y.tap({ say 2 * $_ },
+          :done({ say &quot;End&quot;  }));
+$e.emit(3);                              # 3\n6\n
+
+$t1.close;
+$e.emit(4);                              # 8\n
+$e.done;                                 # End\n</code></pre>
+
+<p>The above example demonstrates a simple <code>live</code> supply -- note that <code>$t2</code> missed events 1 and 2 because it was not listening at the time they happened. From an outside perspective, a live supply will behave as if it were alive and happily producing values even when it never had taps or all its taps have been closed:</p>
+
+<pre><code>my $r = Supplier.new;
+my $z = $r.Supply;
+$r.emit(&quot;A tree fell in the woods&quot;);     #</code></pre>
+
+<p>A more common type of supply is an <i>on-demand</i> supply, which creates multiple independent streams of events, starting a new stream each time it is tapped. Each <code>Tap</code> receives only the events emitted on its private stream. For example, the factory method <code>Supply.interval</code> produces a fresh timer with the appropriate interval each time it is tapped, each of which will stop emitting values when its corresponding <code>Tap</code> is closed:</p>
+
+<pre><code>my $i = Supply.interval(2);
+my $tick = $i.tap({ say &quot; tick $_&quot; });
+sleep 3;                                 # tick 0\n tick 1\n
+my $tock = $i.tap({ say &quot; tock $_&quot; });
+sleep 3.5;                               # tock 0\n tick 2\n tock 1\n tick 3\n
+$tock.close;
+sleep 3;                                 # tick 4\n
+$tick.close;</code></pre>
+
+<p>By default most <code>Supply</code> objects are serial, meaning they will not emit simultaneous events (be they <code>emit</code>, <code>done</code>, or <code>quit</code> events.) Other supplies are entirely asyncronous: it is possible for values to be pumped from an any number of asynchronous workers running on different threads. To tell the difference between the two, the <code>.serial</code> method may be used. Note that calls to a <code>Supplier</code>&#39;s <code>.emit</code>, <code>.done</code>, or <code>.quit</code> methods always block (and may deadlock in the presence of feedback) until all taps have been run -- the difference between a serial and a non-serial <code>Supply</code> is when multiple threads call <code>.emit</code> simultaneously: on a non-serial <code>Supply</code>, multiple taps may run in parallel, one on each thread, each processing values emitted by that thread. On a serial <code>Supply</code>, only one tap may run at the same time, and the threads calling <code>.emit</code> may block on the taps processing each other&#39;s values, not just their own. Because of the semantic of &quot;not emit simultaneous events&quot; it is also guaranteed, on a serial <code>Supply</code>, that all taps corresponding to one thread emission will complete before any of the taps from another thread&#39;s emission are run.</p>
+
+<p>The <code>Supply</code> class has various methods that produce more interesting kinds of <code>Supply</code>. These mostly produce serial supplies. Even the <code>Supplier.Supply</code> method produces a serial supply -- to get a fully asyncronous live supply one must use the <code>Supplier.unsanitized-supply</code> method. Most factory methods handle creation/retention/destruction of a <code>Supplier</code> internally, or combine prexisting <code>Supply</code> objects, so their users need only to concern themselves with <code>Supply</code> objects.</p>
+
+<p>The following methods are class methods which create a new <code>Supply</code> without requiring an existing <code>Supply</code>. The methods <code>merge</code>, <code>zip</code> and <code>zip-latest</code> also have class method forms, documented further below with their instance method counterparts.</p>
+
+<dl>
+
+<dt id="from-list">from-list</dt>
+<dd>
+
+<pre><code>my $fl = Supply.from-list(^10);</code></pre>
+
+<p>Takes a (potentially lazy) list of values, and returns an on-demand <code>Supply</code> that, when tapped, will iterate over the values and invoke the <code>Tap</code>&#39;s <code>emit</code> callable for each of them, and any <code>done</code> callable at the end. If the iteration at some point produces an exception, then the <code>Tap</code>&#39;s <code>quit</code> callable will be invoked to pass along the exception.</p>
+
+</dd>
+<dt id="interval">interval</dt>
+<dd>
+
+<pre><code>my $e1    = Supply.interval(1);     # Once a second, starting now
+my $e5i10 = Supply.interval(5, 10); # Each 5 seconds, starting in 10 seconds</code></pre>
+
+<p>Produces an on-demand <code>Supply</code> that, when tapped, will produce successive integer values at a regular time interval, with the integer values counting up from 0.</p>
+
+<p>Take the returned tap object and close it to stop the ticks:</p>
+
+<pre><code>my $e1 = Supply.interval(1).tap(&amp;say);
+# ...later...
+$e1.close();</code></pre>
+
+</dd>
+</dl>
+
+<p>Supplies are mathematically dual to iterators, and so it is possible to define the same set of operations on them as are available on lazy lists. The key difference is that, while <code>grep</code> on a lazy list <i>pulls</i> a value to process, working synchronously, <code>grep</code> on a Supply has values <i>pushed</i> through it, and pushes those that match the filter onwards to anything that taps it.</p>
+
+<p>The following methods are available on an instantiated <code>Supply</code> (<code>$s</code> in these examples). Note that calling most of these methods on an on-demand <code>Supply</code> does not constitute demanding a fresh set of values from the <code>Supply</code> -- a tap is not immediately performed. Instead, tapping the resulting <code>Supply</code> will do so, per <code>Tap</code>. In other words, connected networks of Supplies do not sit around in the background pointlessly feeding each other values internally, they wait until something is listening. (This behavior is generally accomplished via <code>whenever</code> clauses, described below.)</p>
+
+<dl>
+
+<dt id="list">list</dt>
+<dd>
+
+<pre><code>my @l := $s.list;</code></pre>
+
+<p>Produces a lazy <code>List</code> with the values of the <code>Supply</code>.</p>
+
+</dd>
+<dt id="wait">wait</dt>
+<dd>
+
+<pre><code>$s.wait;</code></pre>
+
+<p>Waits until the specified <code>Supply</code> is <code>done</code> or <code>quit</code>. In the latter case, throws the exception with which the <code>Supply</code> was quit.</p>
+
+</dd>
+<dt id="Channel">Channel</dt>
+<dd>
+
+<pre><code>my $c = $s.Channel;</code></pre>
+
+<p>Produces a <code>Channel</code> of the values of the given <code>Supply</code>.</p>
+
+</dd>
+<dt id="Promise">Promise</dt>
+<dd>
+
+<pre><code>my $p = $s.Promise;</code></pre>
+
+<p>Produces a <code>Promise</code> that will be kept when the <code>Supply</code> is done or broken if it is quit.</p>
+
+</dd>
+<dt id="last">last</dt>
+<dd>
+
+<pre><code>my $l = $s.last(42);  # default: 1</code></pre>
+
+<p>Produces a <code>Supply</code> that will only emit the last N values of the given <code>Supply</code> (after that <code>Supply</code> is <code>done</code>). Default is the final value.</p>
+
+</dd>
+<dt id="grab">grab</dt>
+<dd>
+
+<pre><code>my $g = $s.grab( { .sort } ); # sort the values of a Supply</code></pre>
+
+<p>Produces a <code>Supply</code> which will cache all values emitted by the given <code>Supply</code> until it is done. It will then call the given closure and then <code>.emit</code> each of the return values of the closure, and then call <code>.done</code> on itself.</p>
+
+</dd>
+<dt id="flat">flat</dt>
+<dd>
+
+<pre><code>my $f = $s.flat;</code></pre>
+
+<p>Produces a <code>Supply</code> in which all values of the original supply are flattened then individually emitted.</p>
+
+</dd>
+<dt id="do">do</dt>
+<dd>
+
+<pre><code>my $seen;
+my $d = $s.do( {$seen++} );</code></pre>
+
+<p>Produces a <code>Supply</code> that is identical to the original supply, but will execute the given code for its side-effects, once for each emitted value, before running any taps. Only one thread will ever be executing the side-effect code at a time; others will block behind it. In addition to serializing the side-effect, the resulting supply is also serial, even if the one it was created from is not. The side-effect code is only run for emitted values, not when the original is quit or done.</p>
+
+</dd>
+<dt id="act">act</dt>
+<dd>
+
+<pre><code>my $seen;
+$s.act( {$seen++} );</code></pre>
+
+<p>This is a special case of <code>Supply</code>.do, that will also create a tap on the given <code>Supply</code>, so that you only need to worry about writing the side-effect code. Returns the <code>Tap</code>.</p>
+
+</dd>
+<dt id="grep">grep</dt>
+<dd>
+
+<pre><code>my $g = $s.grep( * &gt; 5 );
+my $g = $s.grep(Int);</code></pre>
+
+<p>Produces a <code>Supply</code> that only provides values that you want. Takes either a <code>Callable</code> (which is supposed to return a <code>True</code> value to pass on emitted values) or a value to be smartmatched against.</p>
+
+</dd>
+<dt id="map">map</dt>
+<dd>
+
+<p>Analogous to <code>List</code>&#39;s <code>.map</code> method, but produces a <code>Supply</code>.</p>
+
+<pre><code>my $m = $s.map( * * 5 );</code></pre>
+
+<p>Produces a <code>Supply</code> that provides its original&#39;s Supply values multiplied by 5.</p>
+
+<pre><code>my $m2 = $s.map( { $_ xx 2 } );</code></pre>
+
+<p>Produces a <code>Supply</code> that provides its original&#39;s Supply values twice.</p>
+
+</dd>
+<dt id="unique">unique</dt>
+<dd>
+
+<pre><code>my $u = $s.unique( :as( {$_} ), :with( &amp;[===] ), :expires(1) );</code></pre>
+
+<p>Produces a <code>Supply</code> that only provides unique values, as defined by the optional <code>as</code> and <code>with</code> named parameters (same as <a>List.unique</a>). The optional <code>expires</code> parameter specifies how long to wait (in seconds) before &quot;resetting&quot; and not considering a value to have been seen, even if it&#39;s the same as an old value.</p>
+
+</dd>
+<dt id="squish">squish</dt>
+<dd>
+
+<pre><code>my $q = $s.squish( :as( {$_} ), :with( &amp;[===] ), :expires(1) );</code></pre>
+
+<p>Produces a <code>Supply</code> that only provides sequentially different values, as defined by the optional <code>as</code> and <code>with</code> named parameters (same as <a>List.squish</a>). The optional <code>expires</code> parameter specifies how long to wait (in seconds) before &quot;resetting&quot; and not squishing a new value with an old one, even if they are the same.</p>
+
+</dd>
+<dt id="max">max</dt>
+<dd>
+
+<pre><code>my $a = $s.max(&amp;by); # default &amp;infix:&lt;cmp&gt;</code></pre>
+
+<p>Produces a <code>Supply</code> that produces the <b>maximum</b> values of the specified <code>Supply</code>. In other words, from a continuously ascending <code>Supply</code> it will produce all the values. From a continuously descending <code>Supply</code> it will only produce the first value. The optional parameter specifies the comparator, just as with <code>Any.max</code>.</p>
+
+</dd>
+<dt id="min">min</dt>
+<dd>
+
+<pre><code>my $i = $s.min(&amp;by); # default &amp;infix:&lt;cmp&gt;</code></pre>
+
+<p>Produces a <code>Supply</code> that produces the <b>minimum</b> values of the specified <code>Supply</code>. In other words, from a continuously descending <code>Supply</code> it will produce all the values. From a continuously ascending <code>Supply</code> it will only produce the first value. The optional parameter specifies the comparator, just as with <code>Any.min</code>.</p>
+
+</dd>
+<dt id="minmax">minmax</dt>
+<dd>
+
+<pre><code>my $m = $s.minmax(&amp;by); # default &amp;infix:&lt;cmp&gt;</code></pre>
+
+<p>Produces a <code>Supply</code> that, for each value emitted, produces <code>Range</code>s with the <b>minimum</b> and <b>maximum</b> values seen thus far on the specified <code>Supply</code>. The optional parameter specifies the comparator, just as with <code>Any.minmax</code>.</p>
+
+</dd>
+<dt id="batch">batch</dt>
+<dd>
+
+<pre><code>my $b = $s.batch( :elems(100), :seconds(1) );</code></pre>
+
+<p>Produces a <code>Supply</code> that batches the values of the given Supply by either the number of elements (using the <code>elems</code> named parameter) or the maximum number of seconds (using the <code>seconds</code> named parameter) or both. Values are grouped in a single array element when flushed.</p>
+
+</dd>
+<dt id="throttle">throttle</dt>
+<dd>
+
+<pre><code>my $t = $s.throttle( $elems, $seconds );</code></pre>
+
+<p>Produces a <code>Supply</code> that throttles emitting the values of the given Supply on the created <code>Supply</code> by the number of elements (specified by the first parameter) per number of seconds (specified by the second parameter).</p>
+
+</dd>
+<dt id="elems">elems</dt>
+<dd>
+
+<pre><code>my $e = $s.elems($seconds?); # default: see all</code></pre>
+
+<p>Produces a <code>Supply</code> that, for each value emitted, produces the number of elements seen thus far in the given <code>Supply</code>. You can also specify an interval to only see the number of elements seen once per that interval.</p>
+
+</dd>
+<dt id="rotor">rotor</dt>
+<dd>
+
+<pre><code>my $b = $s.rotor(@cycle);</code></pre>
+
+<p>Produces a &quot;rotoring&quot; <code>Supply</code> with the same semantics as List.rotor.</p>
+
+</dd>
+<dt id="delayed">delayed</dt>
+<dd>
+
+<pre><code>my $d = $s.delayed( 3.5 );  # delay supply 3.5 seconds</code></pre>
+
+<p>Produces a <code>Supply</code> that passes on the values of the given Supply with the given delay (in seconds).</p>
+
+</dd>
+<dt id="stable">stable</dt>
+<dd>
+
+<pre><code>my $u = $s.stable( $seconds, :$scheduler );</code></pre>
+
+<p>Produces a <code>Supply</code> that only passes on a value if it wasn&#39;t superseded by another value in the given time (in seconds). Optionally uses another scheduler than the default scheduler, using the <code>scheduler</code> named parameter.</p>
+
+</dd>
+<dt id="start">start</dt>
+<dd>
+
+<pre><code>my $t = $s.start( {...} );</code></pre>
+
+<p>Takes a closure and, for each supplied value, schedules the closure to run on another thread. It then emits a Supply (resulting in us having a supply of supplies) that will either have a single value emitted and then be done if the async work completes successfully, or quit if the work fails. Useful for kicking off work on the thread pool if you do not want to block up the thread pushing values at you (maybe &#39;cus you are reacting to UI events, but have some long-running work to kick off). Usually used in combination with <code>migrate</code>.</p>
+
+</dd>
+<dt id="migrate">migrate</dt>
+<dd>
+
+<pre><code>my $m = $t.migrate;</code></pre>
+
+<p>Produces a continuous <code>Supply</code> from a <code>Supply</code>, in which each value is a <code>Supply</code> which emits a value from the original <code>Supply</code> unchanged. As soon as a new <code>Supply</code> appears, it will close the previously emitted <code>Supply</code> and send the next value from the original <code>Supply</code> to the most recently emitted <code>Supply</code> instead. Can be used in combination with <code>schedule-on</code>.</p>
+
+</dd>
+<dt id="schedule-on">schedule-on</dt>
+<dd>
+
+<pre><code>my $o = $m.schedule-on( $scheduler );</code></pre>
+
+<p>This allows a <code>Supply</code>&#39;s emit/done/quit to be scheduled on another scheduler. Useful in GUI situations, for example, where the final stage of some work needs to be done on some UI scheduler in order to have UI updates run on the UI thread.</p>
+
+</dd>
+<dt id="reduce">reduce</dt>
+<dd>
+
+<pre><code>my $r = $s.reduce( {...} );</code></pre>
+
+<p>Produces a <code>Supply</code> that will emit each reduction from the given <code>Supply</code>, much like the triangular reduction metaoperator (<code>[\...]</code>) on <code>List</code>s.</p>
+
+</dd>
+<dt id="lines">lines</dt>
+<dd>
+
+<pre><code>my $l = $s.lines;              # chomp lines
+my $l = $s.lines( :!chomp );   # do *not* chomp lines</code></pre>
+
+<p>Produces a <code>Supply</code> that will emit the characters coming in line by line from a <code>Supply</code> that&#39;s usually created by some asynchronous I/O operation. The optional <code>:chomp</code> named parameter indicates whether to remove line separators: the default is <code>True</code>.</p>
+
+</dd>
+<dt id="words">words</dt>
+<dd>
+
+<pre><code>my $w = $s.words;</code></pre>
+
+<p>Produces a <code>Supply</code> that will emit the characters coming in word by word from a <code>Supply</code> that&#39;s usually created by some asynchronous I/O operation.</p>
+
+</dd>
+<dt id="classify">classify</dt>
+<dd>
+
+<pre><code>my $c = $s.classify( {.WHAT} );  # one Supply per type of value
+my $h = $s.classify( %mapper );
+my $a = $s.classify( @mapper );</code></pre>
+
+<p>Produces a <code>Supply</code> which emits <code>Pair</code>s consisting of a classification value as <code>.key</code>, and a <code>Supply</code> as the <code>.value</code>. That supply will then emit any values from the original <code>Supply</code> which match the classifier. Parameters behave similar to <code>List.classify</code>, but does not support multi-level classification.</p>
+
+</dd>
+<dt id="categorize">categorize</dt>
+<dd>
+
+<pre><code>my $c = $s.categorize( {@categories} );
+my $h = $s.categorize( %mapper );
+my $a = $s.categorize( @mapper );</code></pre>
+
+<p>Produces a <code>Supply</code> in which emits <code>Pair</code>s consisting of a classification value as <code>.key</code>, and a <code>Supply</code> as the <code>.value</code>. That supply will then emit any values from the original <code>Supply</code> which match the classification value. Unlike <code>.classify</code>, more than one <code>Pair</code> may be emitted per value emitted from the original <code>Supply</code>. See <code>List.categorize</code> for a description of the behavior of the parameters.</p>
+
+</dd>
+<dt id="reverse">reverse</dt>
+<dd>
+
+<pre><code>my $r = $s.reverse;</code></pre>
+
+<p>Produces a <code>Supply</code> that emits the values of the given Supply in reverse order. Please note that this <code>Supply</code> will only start delivering values when the given <code>Supply</code> is <code>.done</code>, much like <code>.grab</code>.</p>
+
+</dd>
+<dt id="sort">sort</dt>
+<dd>
+
+<pre><code>my $o = $s.sort(&amp;by);  # default &amp;infix:&lt;cmp&gt;</code></pre>
+
+<p>Produces a <code>Supply</code> that emits the values of the given Supply in sorted order. Please note that this <code>Supply</code> will only start delivering values when the given <code>Supply</code> is <code>.done</code>. Optionally accepts a comparator <code>Block</code>.</p>
+
+</dd>
+</dl>
+
+<p>There are some combinators that deal with bringing multiple supplies together:</p>
+
+<dl>
+
+<dt id="merge"><code>merge</code></dt>
+<dd>
+
+<pre><code>my $m = $s1.merge($s2);
+
+my $m = Supply.merge(@s);  # also as class method</code></pre>
+
+<p>Produces a <code>Supply</code> containing the values produced by given and the specified supply or supplies, and triggering <code>done</code> once all of the supplies have done so. The resulting supply is serial, even if any or all of the merged supplies are not.</p>
+
+</dd>
+<dt id="zip"><code>zip</code></dt>
+<dd>
+
+<pre><code>my $z = $s1.zip($s2);                   # defaults to :with( &amp;[,] )
+
+my $z = Supply.zip(@s, :with( &amp;[,] ));  # also as class method</code></pre>
+
+<p>Produces a <code>Supply</code> that pairs together items from the given and the specified supply or supplies, using <code>infix:&lt;,&gt;</code> by default or any other user-supplied function with the <code>with</code> named parameter. The resulting supply is serial, even if any or all of the zipped supplies are not.</p>
+
+</dd>
+<dt id="zip-latest"><code>zip-latest</code></dt>
+<dd>
+
+<pre><code>my $z = $s1.zip-latest($s2);                  # like zip, defaults to :with( &amp;[,] )
+
+my $z = Supply.zip-latest(@s, :with( &amp;[,] )); # also a method on Supply.
+
+my $z = Supply.zip-latest( @s, :initial(42,63) ); # initial state</code></pre>
+
+<p>Produces a <code>Supply</code> that will emit tuples of values as soon as any combined Supply produces a value. Before any tuples are emitted, all supplies have to have produced at least one value. By default, it uses <code>infix:&lt;,&gt;</code> to produce the tuples, but the named parameter <code>with</code> can override that. The resulting supply is serial, even if any or all of the merged supplies are not.</p>
+
+<p>The named parameter <code>initial</code> can optionally be used to indicate the initial state of the values to be emitted.</p>
+
+</dd>
+</dl>
+
+<p>[TODO: plenty more of these: while, until...]</p>
+
+<p>The above combinators which involve multiple source supplies need care in their implementation, since values may arrive at any point from each source, and possibly at the same time. To help write such combinators, the <code>supply</code> block and <code>whenever</code> clause are used. These, along with the <code>react</code> block, are available for general use as well.</p>
+
+<p>A <code>supply</code> block is a convenient way to create an on-demand <code>Supply</code>. It is just a declaration and does not run until the <code>Supply</code> is tapped (which may happen multiple times resulting in multiple runs/clones of the block.) Within a <code>supply</code> block, emit can be used to emit values to the tapper, and done can be used to convey that there will be no more values.</p>
+
+<pre><code>my $s = supply {
+    emit &#39;a value!&#39;;
+    emit &#39;another!&#39;;
+    done;
+}</code></pre>
+
+<p>The emit and done can be in nested scopes, and follow the same rules as <code>gather</code> and <code>take</code>, except they look for an enclosing <code>supply</code> or <code>react</code> rather than a <code>gather</code>. There is no corresponding <code>quit</code> statement: instead, any unhandled exception thrown inside of a supply block will be passed onwards using <code>.quit</code>.</p>
+
+<p>Likewise, a <code>whenever</code> clause also looks around itself lexotically for an enclosing <code>supply</code> or <code>react</code>. A <code>whenever</code> clause takes a predicate which may be a <code>Supply</code>, <code>Channel</code>, <code>Promise</code> or <code>Iterable</code>, followed by a consequent block. These clauses guarantee that only one thread will enter their consequent or that of any other <code>whenever</code> clause inside the same enclosing <code>supply</code> or <code>react</code> block at the same time -- blocking any <code>.emit</code> call on a <code>Supply</code> or leaving any additional values in a Channel&#39;s <code>.send</code> queue in the scheduler.</p>
+
+<pre><code>my $s = Supply.interval(1);
+my $c = Channel.new;
+my $l := (while $++ &lt; 4 { NEXT { sleep 1 }; Int(now - BEGIN now) });
+my $p = Promise.in(3);
+my %contended_hash;
+start {
+    for 0..4 { sleep 1; $c.send($_); LAST { $c.close } }
+}
+react {
+    # This is safe, because the whenevers protect %contended_hash
+    whenever $s { %contended_hash{$_}++; done if $_ &gt; 4 };
+    whenever $c { %contended_hash{$_}++ };
+    whenever $l { %contended_hash{$_}++ };
+    whenever $p { %contended_hash{$_}++ };
+}
+%contended_hash.say; # 0 =&gt; 3, 1 =&gt; 3, 2 =&gt; 3, 3 =&gt; 3, 4 =&gt; 2, 5 =&gt; 1, True =&gt; 1</code></pre>
+
+<p>A whenever with a <code>Supply</code> as a predicate will tap that predicate when the enclosing block is run (assuming control reaches the whenever clause.) It will then offer its consequent block as the emit closure for the resulting <code>Tap</code>. However, it is sometimes best just to think of a <code>whenever</code> as a loop which runs once for each value produced by the predicate <code>Supply</code>, using the produced values as the topic. Following this model, a <code>QUIT</code> or <code>LAST</code> phaser inside the consequent block may be used to provide a quit or done closure (respectively) to the <code>Tap</code>. The resulting <code>Tap</code> itself is ensconced internally, but may also be accessed as the return value of the entire whenever clause. This is not necessary just in order for a whenever to close its own tap: <code>last</code> may be called from within the consequent to do so. Labels may be used as normal to close the taps of outer clauses. Closing the last active tap closes the generated <code>Supply</code>.</p>
+
+<p>A whenever block with a <code>Channel</code> as a predicate behaves analogously, running the closure once for every value sent to it by the scheduler, as if it were constantly calling <code>.receive</code> on the <code>Channel</code>. A <code>Promise</code> predicate runs the block when the <code>Promise</code> is kept or broken as if it were calling <code>await</code>. An <code>Iterable</code> predicate will start a new iterator when the whenever clause is run, entering the consequent closure for each value pulled from the <code>Iterator</code>. In all such cases, a <code>QUIT</code> block inside the <code>whenever</code> will catch exceptions generated from within the predicate. Handling these exceptions will prevent <code>.quit</code> from being called on the <code>Supply</code> created by the block.</p>
+
+<p>Note that it is possible for control never to reach a <code>whenever</code> clause when a <code>supply</code> or <code>react</code> block is run. In this case, the whenever clause has no effect. If control reaches a <code>whenever</code> clause more than once (for example, if it is inside a loop) multiple taps on the predicate (which may be different each time) are created. A <code>whenever</code> clause may also be executed later, after a <code>supply</code> block has produced a <code>Supply</code> which has then been tapped, or while waiting for a <code>react</code> block to fall off the bottom. This could happen from inside another <code>whenever</code> clause in response to an event, or from an externally added <code>Tap</code>. This is legal, and dynamically adds a new tap (of the predicate) to the <code>Supply</code> which caused this to happen. That is to say, once active, a <code>Supply</code> may indeed use <code>whenever</code> clauses to self-modify, as long as it was originally syntactically anchored to a <code>supply</code> or <code>react</code> block:</p>
+
+<pre><code>my $s1 = Supply.interval(1).share;
+my $s2 = supply {
+    whenever $s1 {
+        emit($_);
+        done if $_ &gt; 4;
+    }
+};
+$s2.tap({
+    if 2 &lt; $_ &lt; 5 {
+        &quot;MORE $_&quot;.say;
+         whenever $s1 {
+             &quot;OHAI $_&quot;.say;
+         }
+    }
+});
+sleep 10;
+# MORE 3
+# MORE 4
+# OHAI 4
+# OHAI 5
+# OHAI 5</code></pre>
+
+<p>Destructuring subsignatures may be used with <code>whenever</code> clause topics via pointy block syntax.</p>
+
+<p>A <code>supply</code> block containing <code>whenever</code> clauses will call <code>done</code> on itself when all <code>whenever</code> clause predicates (which have executed) have had <code>.done</code>/<code>quit</code>, <code>.close</code>/<code>.fail</code> or <code>.keep</code>/<code>.break</code> called on them, appropriately, or in the case of an <code>Iterable</code> predicate, when the end has been reached. These conditions are equivalent to manually closing the clause with <code>last</code>.</p>
+
+<p>A <code>react</code> block will not wait to be tapped -- it will immediately run and then wait for a done or quit condition, after which point, control will resume below the <code>react</code> block.</p>
+
+<h1 id="System-events-exposed-as-Supplies">System events exposed as Supplies</h1>
+
+<p>System events, such as signals, or mouse events, can be exposed as Supplies. Because of lack of portability, these will most likely be implemented as third-party modules.</p>
+
+<p>Basic signal support is offered by the <code>signal</code> function, which takes one or more <code>Signal</code> enums, and an optional <code>scheduler</code> named parameter. It produces a <code>Supply</code> which, when tapped, will <code>emit</code> any signal coming in. For example:</p>
+
+<pre><code>signal(SIGINT).tap( { say &quot;Thank you for your attention&quot;; exit 0 } );</code></pre>
+
+<p>would catch Control-C, thank you, and then exit. Of course, you don&#39;t need to exit immediately. Here&#39;s an example of how you would make sure that an iteration in a loop is completed before exiting:</p>
+
+<pre><code>for @todo {
+    state $quitting;
+    state $tap = signal(SIGINT).tap( { $quitting = True } );
+    LAST  $tap.close;
+    LEAVE exit(0) if $quitting;
+    ... # code to protect
+}</code></pre>
+
+<p>This probably could use some syntactic sugar.</p>
+
+<p>The list of supported <code>Signals</code> can be found by checking <code>Signal::.keys</code>, as you would any enum.</p>
+
+<h1 id="I-O-features-exposed-as-Supplies">I/O features exposed as Supplies</h1>
+
+<p>Various I/O-related things are also exposed as supplies. For example, it is possible to get notifications on changes to files or files (directly) in a directory, using:</p>
+
+<pre><code>IO::Notification.watch-path(&quot;.&quot;).tap(-&gt; $file {
+    say &quot;$file changed&quot;;
+});</code></pre>
+
+<p>This is quite a mouthful, so there is a shortcut available with the <code>IO</code> coercer and the <code>watch</code> method:</p>
+
+<pre><code>&quot;.&quot;.IO.watch.tap: -&gt; $file { say &quot;$file changed&quot; };</code></pre>
+
+<p>Note that since I/O callbacks are, by default, scheduled on the thread pool, then it&#39;s possible that your callback will be executing twice on the same thread. One way to cope is with <code>act</code>:</p>
+
+<pre><code>&quot;.&quot;.IO.watch.act(-&gt; $file {
+    state %changes;
+    say &quot;$file changed (change {++%changes{$file}})&quot;;
+});</code></pre>
+
+<p>It can also take <code>done</code> and <code>quit</code> named parameters; these go to the tap, while the <code>emit</code> closure is put in a <code>do</code>. A <code>Tap</code> is returned, which may be closed in the usual way. (Note that the name <code>act</code> is also a subtle reference to actor semantics.)</p>
+
+<h1 id="Inter-Process-Communication-exposed-as-Promises-and-Supplies">Inter-Process Communication exposed as Promises and Supplies</h1>
+
+<p>Starting external processes is rather easy: <code>shell()</code>, <code>run()</code> and <code>qx//</code>. Having external processes run asynchronously, is slightly more involved. But not much. The workhorse of asynchronous IPC in Perl 6 is <code>Proc::Async</code>:</p>
+
+<pre><code>my $proc = Proc::Async.new( $path, @args );</code></pre>
+
+<p>If you like to <b>send</b> data to the process, you need to open it with the <code>:w</code> named parameter.</p>
+
+<pre><code>my $proc = Proc::Async.new( $path, @args, :w );</code></pre>
+
+<p>By default, the current environment (as available in <code>%*ENV</code>) will be set for the external process. You can override this with the :ENV named parameter:</p>
+
+<pre><code>my $proc = Proc::Async.new( $path, @args, :ENV(%hash) );</code></pre>
+
+<p>The returned object can then be called whenever needed to start the external process. However, before you do that, one needs to be clear what to do about the output of the external process. Getting information back from the external process&#39;s <code>STDOUT</code> or <code>STDERR</code>, is done by a <code>Supply</code> that either gets characters or bytes.</p>
+
+<pre><code>$proc.stdout.act(&amp;say);   # simply pass it on to our $*OUT as chars
+$proc.stderr.act(&amp;note);  # and $*ERR as chars, but could be any code</code></pre>
+
+<p>or:</p>
+
+<pre><code>$proc.stdout(:bin).act: { # process STDOUT bytes };
+$proc.stderr(:bin).act: { # process STDERR bytes };</code></pre>
+
+<p>So, to make sure no information will be lost, you need to create and tap the supplies <b>before</b> the process is started.</p>
+
+<p>To start the external process, you need to call the <code>.start</code> method. It returns a <code>Promise</code> that becomes <code>Kept</code> (and True) if the process concludes successfully, or <code>Broken</code> (and False) if the process failed for some reason.</p>
+
+<pre><code>my $done = $proc.start( :$scheduler = $*SCHEDULER );</code></pre>
+
+<p>To send data to the running process, you can use the <code>.print</code>, <code>.say</code> and <code>.write</code> methods on the <code>Proc::Async</code> object:</p>
+
+<pre><code>my $printed = $proc.print( &quot;Hello world\n&quot;, :$scheduler = $*SCHEDULER );
+my $said    = $proc.say(   &quot;Hello world&quot;,   :$scheduler = $*SCHEDULER );
+my $written = $proc.write( $buffer,         :$scheduler = $*SCHEDULER );</code></pre>
+
+<p>They all also return a <code>Promise</code> that is <code>Kept</code> when communication with the process was successful.</p>
+
+<p>Some programs expect their <code>STDIN</code> to be closed to signify the end of their processing. This can be achieved with the <code>.close-stdin</code> method:</p>
+
+<pre><code>$proc.close-stdin;</code></pre>
+
+<p>Finally, if your process as going awry, you can stop it with the <code>.kill</code> method:</p>
+
+<pre><code>$proc.kill;            # sends HUP signal to process
+$proc.kill(&quot;SIGINT&quot;);  # send INT signal
+$proc.kill(1);         # if you just know the signal number on your system</code></pre>
+
+<p>The parameter should be something that is acceptable to the Kernel.signal method.</p>
+
+<h1 id="The-Event-Loop">The Event Loop</h1>
+
+<p>There is no event loop. Previous versions of this synopsis mentioned an event loop that would be underlying all concurrency. In this version, this is not the case.</p>
+
+<h2 id="Threads">Threads</h2>
+
+<p>VM-level threads, which typically correspond to OS-level threads, are exposed through the <code>Thread</code> class. Whatever underlies it, a <code>Thread</code> should always be backed by something that is capable of being scheduled on a CPU core (that is, it may <i>not</i> be a &quot;green thread&quot; or similar). Most users will not need to work with <code>Thread</code>s directly. However, those building their own schedulers may well need to do so, and there may be other exceptional circumstances that demand such low-level control.</p>
+
+<p>The easiest way to start a thread is with the <code>start</code> method, which takes a <code>Callable</code> and runs it on a new thread:</p>
+
+<pre><code>my $thread = Thread.start({
+    say &quot;Gosh, I&#39;m in a thread!&quot;;
+});</code></pre>
+
+<p>It is also possible to create a thread object, and set it running later:</p>
+
+<pre><code>my $thread = Thread.new(code =&gt; {
+    say &quot;A thread, you say?&quot;;
+});
+# later...
+$thread.run();</code></pre>
+
+<p>Both approaches result in <code>$thread</code> containing a <code>Thread</code> object. At some point, <code>finish</code> should be called on the thread, from the thread that started it. This blocks until the thread has completed.</p>
+
+<pre><code>say &quot;Certainly before the thread is started&quot;;
+my $thread = Thread.start({ say &quot;In the thread&quot; });
+say &quot;This could come before or after the thread&#39;s output&quot;;
+$thread.finish();
+say &quot;Certainly after all the above output&quot;;</code></pre>
+
+<p>As an alternative to <code>finish</code>, it is possible to create a thread whose lifetime is bounded by that of the overall application. Such threads are automatically terminated when the application exits. In a scenario where the initial thread creates an application lifetime thread and no others, then the exit of the initial thread will cause termination of the overall program. Such a thread is created by either:</p>
+
+<pre><code>my $thread = Thread.new(:code({ ... }), :app_lifetime);</code></pre>
+
+<p>Or just, by using the <code>start</code> method:</p>
+
+<pre><code>my $thread = Thread.start({ ... }, :app_lifetime);</code></pre>
+
+<p>The property can be introspected:</p>
+
+<pre><code>say $thread.app_lifetime; # True/False</code></pre>
+
+<p>Each thread also has a unique ID, which can be obtained by the <code>id</code> property.</p>
+
+<pre><code>say $thread.id;</code></pre>
+
+<p>This should be treated as an opaque number. It can not be assumed to map to any particular operating system&#39;s idea of thread ID, for example. For that, use something that lets you get at OS-level identifiers (such as calling an OS API using NativeCall).</p>
+
+<p>A thread may also be given a name.</p>
+
+<pre><code>my $thread = Thread.start({ ... }, :name&lt;Background CPU Eater&gt;);</code></pre>
+
+<p>This can be useful for understanding its usage. Uniqueness is not enforced; indeed, the default is &quot;&lt;anon&gt;&quot;.</p>
+
+<p>A thread stringifies to something of the form:</p>
+
+<pre><code>Thread&lt;id&gt;(name)</code></pre>
+
+<p>For example:</p>
+
+<pre><code>Thread&lt;1234&gt;(&lt;anon&gt;)</code></pre>
+
+<p>The currently executing thread is available through <code>$*THREAD</code>. This is even available in the initial thread of the program, in this case by falling back to <code>$PROCESS::THREAD</code>, which is the initial thread of the process.</p>
+
+<p>Finally, the <code>yield</code> method can be called on <code>Thread</code> (not on any particular thread) to hint to the OS that the thread has nothing useful to do for the moment, and so another thread should run instead.</p>
+
+<h2 id="Atomic-Compare-and-Swap">Atomic Compare and Swap</h2>
+
+<p>The Atomic Compare and Swap (CAS) primitive is directly supported by most modern hardware. It has been shown that it can be used to build a whole range of concurrency control mechanisms (such as mutexes and semaphores). It can also be used to implement lock-free data structures. It is decidedly a primitive, and not truly composable due to risk of livelock. However, since so much can be built out of it, Perl 6 provides it directly.</p>
+
+<p>A Perl 6 implementation of CAS would look something like this:</p>
+
+<pre><code>sub cas($ref is rw, $expected, $new) {
+    my $seen = $ref;
+    if $ref === $expected {
+        $ref = $new;
+    }
+    return $seen;
+}</code></pre>
+
+<p>Except that it happens atomically. For example, a crappy non-reentrant mutex could be implemented as:</p>
+
+<pre><code>class CrappyMutex {
+    has $!locked = 0;
+
+    method lock() {
+        loop {
+            return if cas($!locked, 0, 1) == 0;
+        }
+    }
+
+    method unlock() {
+        $!locked = 0;
+    }
+}</code></pre>
+
+<p>Another common use of CAS is in providing lock-free data structures. Any data structure can be made lock-free as long as you&#39;re willing to never mutate it, but build a fresh one each time. To support this, there is another <code>&amp;cas</code> candidate that takes a scalar and a block. It calls the block with the seen initial value. The block returns the new, updated value. If nothing else updated the value in the meantime, the reference will be updated. If the CAS fails because another update got in first, the block will be run again, passing in the latest value.</p>
+
+<p>So, atomically incrementing a variable is done thusly:</p>
+
+<pre><code>cas $a, { $_.succ };    # $a++</code></pre>
+
+<p>or more generally for all assignment meta-operators:</p>
+
+<pre><code>cas $a, { $_ * 5 };     # $a *= 5</code></pre>
+
+<p>Another example, implementing a top-5 news headlines list to be accessed and updated without ever locking, as:</p>
+
+<pre><code>class TopHeadlines {
+    has $!headlines = [];   # Scalar holding array, as CAS needs
+
+    method headlines() {
+        $!headlines
+    }
+
+    method add_headline($headline) {
+        cas($!headlines, -&gt; @current {
+            my @new = $headline, @current;
+            @new.pop while @new.elems &gt; 5;
+            @new
+        });
+    }
+}</code></pre>
+
+<p>It&#39;s the programmer&#39;s duty to ensure that the original data structure is never mutated and that the block has no side-effects (since it may be run any number of times).</p>
+
+<h1 id="Low-level-primitives">Low-level primitives</h1>
+
+<p>Perl 6 offers high-level concurrency methods, but in extreme cases, like if you need to implement a fundamentally different mechanism, these primitives are available.</p>
+
+<h2 id="Locks">Locks</h2>
+
+<p>Locks are unpleasant to work with, and users are pushed towards higher level synchronization primitives. However, those need to be implemented via lower level constructs for efficiency. As such, a simple lock mechanism - as close to what the execution environment offers as possible - is provided by the <code>Lock</code> class. Note that it is erroneous to rely on the exact representation of an instance of this type (for example, don&#39;t assume it can be mixed into). Put another way, treat <code>Lock</code> like a native type.</p>
+
+<p>A <code>Lock</code> is instantiated with <code>new</code>:</p>
+
+<pre><code>$!lock = Lock.new;</code></pre>
+
+<p>The best way to use it is:</p>
+
+<pre><code>$!lock.protect: {
+    # code to run with the lock held
+}</code></pre>
+
+<p>This acquires the lock, runs the code passed, and then releases the lock. It ensures the lock will be released even if an exception is thrown. It is also possible to do:</p>
+
+<pre><code>{
+    $!lock.lock();
+    # do stuff
+    LEAVE $!lock.unlock()
+}</code></pre>
+
+<p>When using the <code>lock</code> and <code>unlock</code> methods, the programmer must ensure that the lock is unlocked. <code>Lock</code> is reentrant. Naturally, it&#39;s easy to introduce deadlocks. Again, this is a last resort, intended for those who are building first resorts.</p>
+
+<h2 id="Semaphore">Semaphore</h2>
+
+<p>The <code>Semaphore</code> class implements traditional semaphores that can be initiated with a fixed number of permits and offers the operations <code>acquire</code> to block on a positive number of permits to become available and then reduce that number by one, <code>tryacquire</code> to try to acquire a permit, but return <code>False</code> instead of blocking if there are no permits available yet. The last operation is <code>release</code>, which will increase the number of permits by one.</p>
+
+<p>The initial number of permits may be negative, positive or 0.</p>
+
+<p>Some implementations allow for race-free acquisition and release of multiple permits at once, but this primitive does not offer that capability.</p>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Jonathan Worthington &lt;jnthn@jnthn.net&gt;
+Elizabeth Mattijsen &lt;liz@wenzperl.nl&gt;</code></pre>
+
+
+</body>
+
+</html>
+
+

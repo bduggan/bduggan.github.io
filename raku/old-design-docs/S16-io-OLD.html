@@ -1,0 +1,291 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S16-io-OLD</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#IO">IO</a>
+    <ul>
+      <li><a href="#Overridable-IO-handles">Overridable IO handles</a></li>
+      <li><a href="#Roles-and-Classes">Roles and Classes</a></li>
+      <li><a href="#Special-Quoting-Syntax">Special Quoting Syntax</a>
+        <ul>
+          <li><a href="#Default-constraints">Default constraints</a></li>
+          <li><a href="#posix-constraints">:posix constraints</a></li>
+          <li><a href="#portable">:portable</a></li>
+          <li><a href="#local">:local</a></li>
+          <li><a href="#modern-constraints">:modern constraints</a></li>
+          <li><a href="#win-constraints">:win constraints</a></li>
+          <li><a href="#unix-constraints">:unix constraints</a></li>
+          <li><a href="#bin-constraints-no-constraints-at-all">:bin constraints (no constraints at all)</a></li>
+          <li><a href="#Other-constraints">Other constraints</a></li>
+        </ul>
+      </li>
+      <li><a href="#CWD">$*CWD</a></li>
+      <li><a href="#TMPDIR">$*TMPDIR</a></li>
+    </ul>
+  </li>
+  <li><a href="#Name-Services">Name Services</a>
+    <ul>
+      <li><a href="#User-role">User role</a></li>
+      <li><a href="#OS%3A%3AUnix%3A%3AUser-role">OS::Unix::User role</a></li>
+      <li><a href="#Group-role">Group role</a></li>
+      <li><a href="#OS%3A%3AUnix%3A%3ANameServices-role">OS::Unix::NameServices role</a></li>
+    </ul>
+  </li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>DRAFT: Synopsis 16: IO / Name Services</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 12 Sep 2006
+
+Last Modified: 19 Nov 2009
+Version: 23</code></pre>
+
+<p>This is a draft document. Many of these functions will work as in Perl 5, except we&#39;re trying to rationalize everything into roles. For now you can assume most of the important functions will automatically be in the * namespace. However, with IO operations in particular, many of them are really methods on an IO handle, and if there is a corresponding global function, it&#39;s merely an exported version of the method.</p>
+
+<h1 id="IO">IO</h1>
+
+<h2 id="Overridable-IO-handles">Overridable IO handles</h2>
+
+<p>In Perl 6, there are the <i>standard</i> IO handles, and any number of overriding inner filehandles for the same symbol.</p>
+
+<p>The <i>standard</i> handles are our old familiar friends (with new names). Standard input changed from STDIN to <code>$*IN</code>, standard output changed from STDOUT to <code>$*OUT</code>, and standard error changed from STDERR to <code>$*ERR</code>. In Perl 6 these symbols represent more of a concept than a given filehandle, since the meaning is contextually determined. The process&#39;s version of these handles live in the <code>PROCESS::</code> namespace, which is more global than the per-interpreter <code>GLOBAL::</code> namespace.</p>
+
+<p>When no explicit filehandle is used, the standard IO operators are defined in terms of the dynamic variables. So the <code>print</code> function prints to <code>$*OUT</code>, while <code>warn</code> warns to <code>$*ERR</code>. The <code>lines()</code> term inputs from <code>$*ARGFILES</code> which defaults to <code>$*IN</code> in the absence of any filenames. So any given dynamic scope (interpreter, thread, function or method call) may redefine the current meaning of any of those filehandles within the dynamic scope of itself and of its called routines.</p>
+
+<p>So to put it another way, when you write something like</p>
+
+<pre><code>say &quot;Howdy, world!&quot;</code></pre>
+
+<p>the <code>say</code> function looks for the current meaning of <code>$*OUT</code>, and takes the closest definition it can find in its callers. If none of the callers have overridden the definition, it looks in the interpreter&#39;s <code>GLOBAL</code> namespace. If the interpreter hasn&#39;t overridden the meaning, it takes the meaning from <code>PROCESS</code>. In essence, any dynamic scope in Perl 6 is allowed to do IO redirection much like a Unix shell does with its subprocesses, albeit with a different syntax:</p>
+
+<pre><code>{
+    temp $*OUT = open $newfile, :w;
+    foo() # all stdout goes to $newfile
+}
+# stdout reverts to outer scope&#39;s definition</code></pre>
+
+<h2 id="Roles-and-Classes">Roles and Classes</h2>
+
+<p>The roles and classes that define most of the functionality for IO are defined in S32-setting-library/IO.pod. The main functions used are listed in S29 with references to S32-setting-library/IO.pod.</p>
+
+<h2 id="Special-Quoting-Syntax">Special Quoting Syntax</h2>
+
+<p>The use of filenames requires a special quoting syntax. It works as follows:</p>
+
+<pre><code>qp{/path/to/file}
+q:p{/path/to/file}</code></pre>
+
+<p>Both of the above result in the same <code>IO::Path</code> object.</p>
+
+<p>The quote characters can be any of the usual ones, although / is probably a bad choice for filenames.</p>
+
+<p>The code shown above returns a Path object (or a descendant thereof).</p>
+
+<p>Naturally you can also ask for interpolation in filenames:</p>
+
+<pre><code>qp:qq{$directory/$file}
+qq:p{$directory/$file}</code></pre>
+
+<p>There are a number of special adverbs that can be applied to the file quoting operator. Most of these are filesystem-specific. They confine what can be included in a filename.</p>
+
+<p>Any path that starts with a &quot;/&quot; is considered an absolute path, otherwise the path is considered relative.</p>
+
+<p>When creating a path with qp{}, the Path.Encoding attribute is set to $?ENC, unless the :bin modifier (see below) is used.</p>
+
+<h3 id="Default-constraints">Default constraints</h3>
+
+<p>The default constraints can be set with the &quot;use path&quot; pragma, for example:</p>
+
+<pre><code>use path :posix;
+use path :modern;
+use path :local;</code></pre>
+
+<p>The default when in strict mode is &quot;use path :posix&quot;, whereas the default in lax mode is &quot;use path :local&quot;.</p>
+
+<h3 id="posix-constraints">:posix constraints</h3>
+
+<p>The :modern set of constraints paths are portable POSIX paths (see POSIX.1-2008 sections 4.7 and 3.276). If platform/filesystem specific behavior is needed, specific constraints should be applied as needed (see below).</p>
+
+<p>The default constraints are to only allow &quot;/&quot; as separator and only allows portable POSIX filenames. That means A-Z, a-z, 0-9, &lt;period&gt;, &lt;underscore&gt;, and &lt;hyphen&gt;. Additionally, hyphen may not be the first character in the path.</p>
+
+<p>Any path that starts with a &quot;/&quot; is considered an absolute path, otherwise the path is considered relative.</p>
+
+<h3 id="portable">:portable</h3>
+
+<p>In addition to the POSIX constraints above, the path should fit into 8 characters, followed by a full stop, and then three more characters. Only the one full stop should appear in the filename. Additionally, no path may be longer than 64 characters.</p>
+
+<h3 id="local">:local</h3>
+
+<p>This is :win on a Windows platform, :unix on a Unix platform, etc. Note that this is specifically not portable between platforms with different constraint sets.</p>
+
+<h3 id="modern-constraints">:modern constraints</h3>
+
+<p>The :modern set of constraints are the same as :posix, except that they may contain any UTF-8 character, rather than just those listed.</p>
+
+<h3 id="win-constraints">:win constraints</h3>
+
+<p>We allow Windows style paths so converting and maintaining code on this platform is not a pain.</p>
+
+<p>my Path $path = p:win{C:\Program Files\MS Access\file.file};</p>
+
+<p>Note that this specifically excludes the backslash quoting usually used with q{}.</p>
+
+<h3 id="unix-constraints">:unix constraints</h3>
+
+<p>For Unix specific behavior we have a p:unix{} literal. Here the only limits are what is defined by the locale and the filesystem type. So we won&#39;t be able to write full Unicode if locale is set to Latin1.</p>
+
+<p>my Path $path = p:unix{/usr/src/bla/myfile?:%.file};</p>
+
+<h3 id="bin-constraints-no-constraints-at-all">:bin constraints (no constraints at all)</h3>
+
+<p>If the above are causing problems, p:bin{} can be used as no checking is done here. However, this leaves the Path.Encoding attribute undefined, which means that certain features of Path will remain unavailable unless this attribute is set.</p>
+
+<h3 id="Other-constraints">Other constraints</h3>
+
+<p>It is expected that other sets of constraints, such as VMS, DOS, and old-style Mac will be provided by modules.</p>
+
+<h2 id="CWD">$*CWD</h2>
+
+<p>The global variable $*CWD is a <code>IO::Path</code> object with certain special properties, mainly:</p>
+
+<pre><code>* It must check whether the path exists before changing its value
+* It can only be assigned an absolute path; if you want to make relative
+  changes, use the Array interface with .push and .pop</code></pre>
+
+<p>$*CWD is specific to the current thread, unlike <code>%*ENV&lt;PATH&gt;</code> or the native getcwd/chdir path, which are both usually process-wide.</p>
+
+<p>The variable is used in at least these cases:</p>
+
+<pre><code>* When a IO::Path object is created, if the string it is given is not an
+  absolute path, then $*CWD is prepended to it.
+* When a subprocess is executed, it is executed with the current
+  thread&#39;s $*CWD as its working directory.</code></pre>
+
+<h2 id="TMPDIR">$*TMPDIR</h2>
+
+<p>The global variable $*TMPDIR is an IO::Path object which points to the system&#39;s temporary directory. It will check the usual places such a <code>%*ENV&lt;TMPDIR&gt;</code>, <code>/tmp</code>, <code>C:\Windows\temp</code>, etc (depending on the OS) for a writable directory. If a writable directory isn&#39;t found, it is set to $*CWD.</p>
+
+<h1 id="Name-Services">Name Services</h1>
+
+<h2 id="User-role">User role</h2>
+
+<pre><code>role User {
+    has $username; # Username (some descendants(?) may want to implement a real $name)
+    has $id;  # User ID
+    has $dir; # Home directory for files
+}</code></pre>
+
+<dl>
+
+<dt id="new">new</dt>
+<dd>
+
+<pre><code>method User new($Username?, $UID?) {...}</code></pre>
+
+<p>Creates a new User object, fetching the information either by username or user ID.</p>
+
+</dd>
+<dt id="write">write</dt>
+<dd>
+
+<pre><code>method write() {...}</code></pre>
+
+<p>Tries to write the current User object to the user database. This may well fail.</p>
+
+</dd>
+<dt id="Str">Str</dt>
+<dd>
+
+<p>When converted to a Str, returns $username.</p>
+
+</dd>
+<dt id="Num">Num</dt>
+<dd>
+
+<p>When converted to a Num, returns $uid.</p>
+
+</dd>
+</dl>
+
+<h2 id="OS::Unix::User-role">OS::Unix::User role</h2>
+
+<pre><code>role OS::Unix::User does User {
+    has $password;
+    has $gid;
+    has $gecos;
+    has $shell;
+}</code></pre>
+
+<p>All the information is naturally fetched from the system via getpwuid, getpwnam, or the like.</p>
+
+<h2 id="Group-role">Group role</h2>
+
+<pre><code>role Group {
+    has $name;
+    has $id;
+    has @members;
+}</code></pre>
+
+<dl>
+
+<dt id="new1">new</dt>
+<dd>
+
+<pre><code>method Group new(:$Name, :$ID);</code></pre>
+
+</dd>
+<dt id="write1">write</dt>
+<dd>
+
+<pre><code>method write();</code></pre>
+
+<p>Tries to write the group entry into the system group database.</p>
+
+</dd>
+</dl>
+
+<h2 id="OS::Unix::NameServices-role">OS::Unix::NameServices role</h2>
+
+<p>The NameServices role has a bunch of functions that between them will return the whole Name Services database between them, as lists of objects. The lists are specifically intended to be lazy.</p>
+
+<pre><code>role NameServices {
+    method List of User     users()     {...} # getpwent, setpwent, endpwent
+    method List of Group    groups()    {...} # getgrent, setgrent, endgrent
+    method List of Service  services()  {...} # getservent, setservent, endservent
+    method List of Protocol protocols() {...} # getprotoent, setprotoent, endprotoent
+    method List of Network  networks()  {...} # getnetent, setnetent, endnetent
+    method List of Host     hosts()     {...} # gethostent, sethostent, endhostent
+}</code></pre>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Largely, the authors of the related Perl 5 docs.
+Larry Wall
+Mark Stosberg &lt;mark@summersault.com&gt;
+Tim Nelson &lt;wayland@wayland.id.au&gt;
+Daniel Ruoso &lt;daniel@ruoso.com&gt;</code></pre>
+
+
+</body>
+
+</html>
+
+

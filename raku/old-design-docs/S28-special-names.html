@@ -1,0 +1,444 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S28-special-names</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#Special-Variables">Special Variables</a>
+    <ul>
+      <li><a href="#Introduction">Introduction</a></li>
+      <li><a href="#Overview">Overview</a>
+        <ul>
+          <li><a href="#Secondary-Sigils-also-known-as-twigils">Secondary Sigils (also known as &quot;twigils&quot;)</a></li>
+          <li><a href="#Named-variables">Named variables</a></li>
+          <li><a href="#Perl-5-to-Perl-6-special-variable-translation">Perl 5 to Perl 6 special variable translation</a></li>
+        </ul>
+      </li>
+      <li><a href="#SPECIAL-VARIABLES-MORE-IN-DEPTH">SPECIAL VARIABLES MORE IN DEPTH</a>
+        <ul>
+          <li><a href="#KERNEL-KERNEL">$?KERNEL / $*KERNEL</a></li>
+          <li><a href="#DISTRO-DISTRO">$?DISTRO / $*DISTRO</a></li>
+          <li><a href="#VM-VM">$?VM / $*VM</a></li>
+          <li><a href="#PERL-PERL">$?PERL / $*PERL</a></li>
+        </ul>
+      </li>
+      <li><a href="#NOT-YET-DEFINED">NOT YET DEFINED</a>
+        <ul>
+          <li><a href="#Form.pm">Form.pm</a></li>
+          <li><a href="#S15-unicode.pod">S15-unicode.pod</a></li>
+          <li><a href="#Infectious-trait-spec">Infectious trait spec</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>[DRAFT] Synopsis 28 - Special Names [DRAFT]</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 23 Feb 2009, created by Tim Nelson from miscellaneous documents lying around
+
+Last Modified: 8 September 2014
+Version: 13</code></pre>
+
+<h1 id="Special-Variables">Special Variables</h1>
+
+<h2 id="Introduction">Introduction</h2>
+
+<p>This document serves as a collection point for what is known about special variables in Perl 6 and correlates them with the changes from Perl 5.</p>
+
+<p>If you are trying to find the Perl 6 equivalent of a Perl 5 special variable you know, try searching this file for the Perl 5 version. Each main entry is followed by a note containing the corresponding Perl 5 variable(s). The list of main entries is also followed by a table showing the 5 and 6 variables side-by-side.</p>
+
+<h2 id="Overview">Overview</h2>
+
+<h3 id="Secondary-Sigils-also-known-as-twigils">Secondary Sigils (also known as &quot;twigils&quot;)</h3>
+
+<p>A quick reminder of the relevant twigils from S02:</p>
+
+<pre><code>$?foo   # Compiler constants (fixed at compile time)
+$*foo   # Context variable, default global (run time)
+$=foo   # File-scoped Pod data</code></pre>
+
+<p>The various <code>$?foo</code> variables are determined at compile time, and are not modifiable at run time. This does not mean that the variable has the same value everywhere; for instance, <code>$?LINE</code> is different on every line of the program.</p>
+
+<p>The <code>$*foo</code> variables function both as dynamically scoped variables and as globals. Globalness is relative, in other words. Any dynamic scope may modify the set of globals visible via the <code>$*foo</code> notation. Most of the standard globals listed below actually live either in the <code>PROCESS</code> or the <code>GLOBAL</code> package, where <code>PROCESS</code> contains globals belonging to the entire process, while <code>GLOBAL</code> contains the globals belonging to the current interpreter, since a process may be running more than one interpreter. Unless otherwise indicated below, the outermost definition of these variables are kept in the <code>PROCESS</code> package.</p>
+
+<p>Please note that an implementation may decide to populate these variables lazily on the first access to &lt;$*foo&gt;. So checking for existence of these variables in the <code>PROCESS</code> or <code>GLOBAL</code> package may give a false negative.</p>
+
+<p>The <code>$=foo</code> variables are related to the <code>$?foo</code> variables insofar as the text of the program is known at compile time, so the values are static. However, the different twigil indicates that the variable contains Pod data, which is primarily under user control rather than compiler control. The structure of these variables will be fleshed out in S26.</p>
+
+<h3 id="Named-variables">Named variables</h3>
+
+<pre><code>Variable          Spec  Type         Description
+--------          ----  ----         -----------
+
+@_                                   # ??? (FIX)
+$!                S04                # Current Exception object
+$/                S05   Match        # Last match
+$0, $1, $2        S05   Str          # First captured value from match: $/[0]
+@*ARGS            S06   Array of Str # command-line arguments
+$*ARGFILES        S02   IO::Handle   # The magic command-line input handle
+&amp;?BLOCK           S06   Block        # current block (itself)
+::?CLASS          S12   Class        # current class
+$?CLASS           S02   Class        # current class
+@=COMMENT        (S26)               # All the comment blocks in the file
+%?CONFIG                Hash of XXX  # configuration hash XXX What does this do?
+$*CWD             S16   IO::Path     # current working directory
+$=data           (S26)  IO           # data block handle (=begin data ... =end)
+%?DEEPMAGIC       S13   Hash of XXX  # Controls the mappings of magical names to sub definitions
+$?DISTRO          S02   Systemic     # Which OS distribution am I compiling under
+$*DISTRO          S02   Systemic     # Which OS distribution am I running under
+$*EGROUP                +Int,~Str    # effective $*GROUP
+%*ENV             S02   Hash of Str  # system environment variables
+$*ERR             S16   IO::Handle   # Standard error handle
+$*EUSER                 +Int,~Str    # effective $*USER
+$?COMPILER              IO::Path     # location of the compiler executable
+$*SHEBANG               IO::Path     # location of the interpreter executable (usually eqv $?COMPILER)
+$?FILE            S02   Str          # current filename of source file
+$?GRAMMAR         S02   Grammar      # current grammar
+$*GROUP                 +Int,~Str    # group id (numeric) or name (string)
+$*IN              S16   IO::Handle   # Standard input handle; is an IO object
+@?INC             S11                # where to search for user modules (but not std lib!)
+%?LANG            S02   Hash of Grammar # What is the current set of interwoven languages?
+$*LANG            S02   Str          # LANG variable from %*ENV that defines what human language is used
+$?LINE            S02   Int          # current line number in source file
+%*META-ARGS       S19   Hash of XXX  # Meta-arguments
+$?MODULE          S02   Module       # current module
+%*OPTS            S19   Hash of XXX  # Options from command line
+%*OPT...          S19   Hash of XXX  # Options from command line to be passed down
+$?KERNEL                Systemic     # operating system compiled for
+$*KERNEL                Systemic     # operating system running under
+$*OUT             S16   IO::Handle   # Standard output handle
+$?PACKAGE         S02   Package      # current package
+$?PERL            S02   Systemic     # Which Perl am I compiled for?
+$*PERL            S02   Systemic     # perl version running under
+$*PID                   Int          # system process id
+$=pod             S02                # POD6 data
+$*PROGRAM         S19   IO::Path     # location of the Perl program being executed
+%*PROTOCOLS       S16   Hash of Method # Stores the methods needed for the uri() function
+::?ROLE                 Str          # current role (as package or type name)
+$?ROLE            S02   Role         # current role
+&amp;?ROUTINE         S06   Routine      # current sub or method (itself)
+$?SCOPE           S02                # Current &quot;my&quot; scope (XXX unnecessary?)
+$*TMPDIR          S16   IO::Path     # system temporary directory
+$*TZ              S32                # Local time zone
+$?USAGE           S06   Str          # Default usage message generated at compile time (EDIT: was renamed to $*USAGE)
+$*USER                  +Int,~Str    # user id (numeric) or name (string)
+$?VM              S02   Systemic     # Which virtual machine am I compiling under
+$?XVM             S02   Systemic     # Which virtual machine am I cross-compiling for</code></pre>
+
+<p>Note that dynamic variables such as <code>$*OUT</code> may have more than one current definition in the outer dynamic context, in which case the innermost dynamic scope in which it is defined determines the meaning. For instance, <code>$PROCESS::OUT</code> is the stdout for the entire process, but each interpreter can set its own <code>$GLOBAL::OUT</code> to make <code>$*OUT</code> mean whatever it wants independently of other interpreters. Any dynamic scope may also declare a local meaning of <code>$*OUT</code> that applies only to called code. Likewise each thread could log its own errors to its own <code>$*ERR</code>, since a thread is a dynamic scope.</p>
+
+<p>The <code>Systemic</code> role collects a few common features of some of the special variables such as <code>$*PERL</code>, <code>$?VM</code>, <code>$*KERNEL</code>, etc. It in turn relies on the <code>Universal</code> role that all cosmically unique entities must support in order to have a unique name.</p>
+
+<pre><code>role Universal {
+    has Str $.name;
+    has Str $.auth;
+    has Version $.version;
+    has Blob $.signature;  # optional?
+}
+role Systemic does Universal {
+    has $.desc;   # uname-ish version-like information goes here
+    ...
+}</code></pre>
+
+<h3 id="Perl-5-to-Perl-6-special-variable-translation">Perl 5 to Perl 6 special variable translation</h3>
+
+<p>If a column has a &quot;-&quot; in it, it means that item is unavailable in that version of Perl.</p>
+
+<pre><code>Perl 5              Perl 6         Comment
+-----------         -----------    -----------------------
+STDIN               $*IN           See S16; actual variable is $PROCESS::IN
+STDOUT              $*OUT          See S16; actual variable is $PROCESS::OUT
+STDERR              $*ERR          See S16; actual variable is $PROCESS::ERR
+$_ $ARG             $_             More lexically aware
+$_[1],$_[2]..       $^a,$^b..
+$a,$b               -              No special meaning whatsoever
+-                   $/             Object with results of last regex match
+$1,$2,$3...         $0,$1,$2...    Match capture variables start at 0
+$&amp; $MATCH           ~$/
+$` $PREMATCH        substr based on $/.from
+$&#39; $POSTMATCH       substr based on $/.to
+$+                  -              But info can now be retrieved from $/
+$^N                 $*MOST_RECENT_CAPTURED_MATCH  ...or some such.
+                      or $/[*-$n]                       ...or omit
+@-                  $1.from, etc
+@+                  $1.to, etc.
+%!                  -
+$[                  -              This feature has been removed
+$*                  -              Deprecated long ago
+$#                  -              Deprecated long ago
+$^H                 -              These were only ever internal anyway
+%^H                 -
+-                   $!             Current exception (see L&lt;S04&gt;)
+$! $ERRNO $OS_ERROR -              Use shiny new $!
+$?  $CHILD_ERROR    -              Use shiny new $!
+$@  $EVAL_ERROR     -              Use shiny new $!
+$^E                 -              Use shiny new $!
+$^S                 -
+$. $NR              $*IN.ins()
+$/ $RS              $*IN.input-line-separator()
+$|                  $*OUT.autoflush()
+$, $OFS             $*OUT.output-field-separator()
+$\                  $*OUT.output-record-separator()
+$&quot; $LIST_SEPARATOR  -
+$; $SUBSEP          -
+$$ $PID             $*PID
+$&lt; $UID             $*UID          Real UID (User ID)
+$( $GID             $*GID          Real GID (Group ID)
+$&gt; $EUID            $*EUID         Effective UID
+$) $EGID            $*EGID         Effective GID
+$0 $PROGRAM_NAME    $*PROGRAM-NAME
+$^C $COMPILING      $*COMPILING
+$^D $DEBUGGING      $*DEBUGGING
+$^F $SYS_FD_MAX     $*SYS_FD_MAX   ...or some such
+$^I $INPLACE_EDIT   $*INPLACE_EDIT ...or some such
+$^M                 $*EMERGENCY_MEMORY ...or some such (or omit)
+$^O $OSNAME         $*KERNEL.name (or $*DISTRO.name or $*VM.name)
+$^P $PERLDB         $*PERLDB       ...or some such
+$^R                 $*LAST_REGEXP_CODE_RESULT   ...or some such. Or omit.
+$^T $BASETIME       $*INITTIME     A Temporal::Instant object
+$^V $]              $?PERL.version
+$^W                 $*WARNINGS (if any dynamic control needed)
+${^WARNING_BITS}    $?WARNINGS
+$^X                 $?COMPILER or $*SHEBANG (plus stringification)
+ARGV                $*ARGFILES     Note the P6 idiom for this handle:
+                                   for lines() {
+                                     # each time through loop
+                                     # proc a line from files named in ARGS
+                                   }
+@ARGV               @*ARGS
+ARGVOUT             TBD
+$ARGV               TBD
+@F                  @_
+%ENV                %*ENV
+@INC                @?INC (but not for std library modules)
+%INC                no equivalent, encapsulated in CompUnitRepo object
+%SIG                event filters plus exception translation
+$SIG{__WARN__}      $*ON_WARN
+$SIG{__DIE__}       $*ON_DIE
+${^OPEN}            -              This was internal; forget it</code></pre>
+
+<h2 id="SPECIAL-VARIABLES-MORE-IN-DEPTH">SPECIAL VARIABLES MORE IN DEPTH</h2>
+
+<h3 id="KERNEL-KERNEL">$?KERNEL / $*KERNEL</h3>
+
+<p>Contains a <code>Kernel</code> class instance that does <code>Systemic</code>. It further provides the following methods:</p>
+
+<dl>
+
+<dt id="release">release</dt>
+<dd>
+
+<p>The release information of this kernel.</p>
+
+</dd>
+<dt id="arch">arch</dt>
+<dd>
+
+<p>Processor architecture.</p>
+
+</dd>
+<dt id="bits">bits</dt>
+<dd>
+
+<p>Number of bits used by architecture (typically 32 or 64 bits).</p>
+
+</dd>
+<dt id="hardware">hardware</dt>
+<dd>
+
+<p>The processor hardware, if known.</p>
+
+</dd>
+<dt id="signals">signals</dt>
+<dd>
+
+<p>An <code>Array</code> of <code>Signal</code>s that are supported by this <code>Kernel</code>, in which the ordinal number matches the lower level signal value.</p>
+
+</dd>
+<dt id="signal">signal</dt>
+<dd>
+
+<pre><code>my $int = $*KERNEL.signal(SIGHUP);
+my $int = $*KERNEL.signal(&quot;HUP&quot;); # or &quot;SIGHUP&quot;
+my $int = $*KERNEL.signal(1);     # just pass through for bare Ints</code></pre>
+
+<p>Convert the given <code>Signal</code> Enum value, or a string representing that signal, to the internal value that this <code>Kernel</code> uses to send to a process.</p>
+
+</dd>
+</dl>
+
+<h3 id="DISTRO-DISTRO">$?DISTRO / $*DISTRO</h3>
+
+<p>Contains a <code>Distro</code> class instance that does <code>Systemic</code>. It further provides the following methods:</p>
+
+<dl>
+
+<dt id="release1">release</dt>
+<dd>
+
+<p>The release information of this distribution.</p>
+
+</dd>
+<dt id="is-win">is-win</dt>
+<dd>
+
+<p>True if this is a Windows-like distribution.</p>
+
+</dd>
+<dt id="path-sep">path-sep</dt>
+<dd>
+
+<p>The character that is used to separating paths in specifications, usually in environment variables such as <code>PATH</code>.</p>
+
+</dd>
+</dl>
+
+<h3 id="VM-VM">$?VM / $*VM</h3>
+
+<p>Contains a <code>VM</code> class instance that does <code>Systemic</code>. It further provides the following methods:</p>
+
+<dl>
+
+<dt id="config">config</dt>
+<dd>
+
+<p>The configuration hash that was used to build the virtual machine.</p>
+
+</dd>
+<dt id="precomp-ext">precomp-ext</dt>
+<dd>
+
+<p>The extension used by pre-compiled module files.</p>
+
+</dd>
+<dt id="precomp-target">precomp-target</dt>
+<dd>
+
+<p>The name of the compilation stage to produce pre-compiled module files (typically used as &quot;--target=xxx&quot;).</p>
+
+</dd>
+</dl>
+
+<h3 id="PERL-PERL">$?PERL / $*PERL</h3>
+
+<p>Contains a <code>Perl</code> class instance that does <code>Systemic</code>. It further provides the following methods:</p>
+
+<dl>
+
+<dt id="VMnames">VMnames</dt>
+<dd>
+
+<p>A list of <code>$?VM.name</code> / <code>$*VM.name</code> values known.</p>
+
+</dd>
+<dt id="DISTROnames">DISTROnames</dt>
+<dd>
+
+<p>A list of <code>$?DISTRO.name</code> / <code>$*DISTRO.name</code> values known to have been seen with the current <code>$?VM.name</code> / <code>$*VM.name</code>.</p>
+
+</dd>
+<dt id="compiler">compiler</dt>
+<dd>
+
+<p>Contains a <code>Compiler</code> class instance that does <code>Systemic</code>. It further provides the following methods:</p>
+
+<dl>
+
+<dt id="release2">release</dt>
+<dd>
+
+<p>The release information of this version of Perl.</p>
+
+</dd>
+<dt id="build-date">build-date</dt>
+<dd>
+
+<p>The <code>DateTime</code> this version of Perl was built.</p>
+
+</dd>
+<dt id="codename">codename</dt>
+<dd>
+
+<p>The codename of this version of Perl.</p>
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+<h2 id="NOT-YET-DEFINED">NOT YET DEFINED</h2>
+
+<p>The following items are not yet defined, but will need to be defined.</p>
+
+<p>XXX Don&#39;t remove this line until this section is completely blank.</p>
+
+<p>The $?LANG and $*LANG variables are also confusing (both in S02).</p>
+
+<h3 id="Form.pm">Form.pm</h3>
+
+<p>These go in the Perl 5 to Perl 6 conversion table:</p>
+
+<pre><code>Perl 6  Perl 5
+------  -----------------------------------------
+-       $%  $FORMAT_PAGE_NUMBER
+-           HANDLE-&gt;format_page_number(EXPR)
+
+-       $=  $FORMAT_LINES_PER_PAGE
+-           HANDLE-&gt;format_lines_per_page(EXPR)
+
+-       $-  $FORMAT_LINES_LEFT
+-           HANDLE-&gt;format_lines_left(EXPR)
+
+-       $~  $FORMAT_NAME
+-           HANDLE-&gt;format_name(EXPR)
+
+-       $^  $FORMAT_TOP_NAME
+-           HANDLE-&gt;format_top_name(EXPR)
+
+-       $:  $FORMAT_LINE_BREAK_CHARACTERS
+-           IO::Handle-&gt;format_line_break_characters
+
+-       $^L $FORMAT_FORMFEED
+-           IO::Handle-&gt;format_formfeed
+
+-       $^A $ACCUMULATOR</code></pre>
+
+<h3 id="S15-unicode.pod">S15-unicode.pod</h3>
+
+<p>${^ENCODING} variable -- S32/Str.pod implies this is $?ENC $?NF -- Unicode normalization form ${^UNICODE} variable</p>
+
+<h3 id="Infectious-trait-spec">Infectious trait spec</h3>
+
+<p>${^TAINT} variable, which is pending, among other things, infectious trait spec</p>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Larry Wall
+Tim Nelson &lt;wayland@wayland.id.au&gt;
+Lyle Hopkins &lt;webmaster@cosmicperl.com&gt;
+Carl M&#xE4;sak &lt;cmasak@gmail.com&gt;</code></pre>
+
+
+</body>
+
+</html>
+
+

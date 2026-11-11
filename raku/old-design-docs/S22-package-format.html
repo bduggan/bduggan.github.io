@@ -1,0 +1,771 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S22-package-format</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#TERMINOLOGY">TERMINOLOGY</a>
+    <ul>
+      <li><a href="#compilation-unit">compilation unit</a></li>
+      <li><a href="#distribution">distribution</a></li>
+      <li><a href="#owner">owner</a></li>
+      <li><a href="#content-storage">content storage</a></li>
+      <li><a href="#auth">auth</a></li>
+      <li><a href="#identity">identity</a></li>
+      <li><a href="#recommendation-manager">recommendation manager</a></li>
+    </ul>
+  </li>
+  <li><a href="#DISTRIBUTION">DISTRIBUTION</a>
+    <ul>
+      <li><a href="#META6.json">META6.json</a>
+        <ul>
+          <li><a href="#meta-version">meta-version</a></li>
+          <li><a href="#perl">perl</a></li>
+          <li><a href="#name">name</a></li>
+          <li><a href="#version">version</a></li>
+          <li><a href="#description">description</a></li>
+          <li><a href="#authors">authors</a></li>
+          <li><a href="#provides">provides</a></li>
+          <li><a href="#depends">depends</a>
+            <ul>
+              <li><a href="#frombin">:from&lt;bin&gt;</a></li>
+              <li><a href="#fromnative">:from&lt;native&gt;</a></li>
+              <li><a href="#System-specific-values">System specific values</a></li>
+              <li><a href="#Dependency-hints">Dependency hints</a></li>
+            </ul>
+          </li>
+          <li><a href="#emulates">emulates</a></li>
+          <li><a href="#supersedes">supersedes</a></li>
+          <li><a href="#superseded-by">superseded-by</a></li>
+          <li><a href="#excludes">excludes</a></li>
+          <li><a href="#build-depends">build-depends</a></li>
+          <li><a href="#test-depends">test-depends</a></li>
+          <li><a href="#resources">resources</a></li>
+          <li><a href="#support">support</a></li>
+          <li><a href="#production">production</a></li>
+          <li><a href="#license">license</a></li>
+          <li><a href="#tags">tags</a></li>
+        </ul>
+      </li>
+      <li><a href="#Special-directories">Special directories</a>
+        <ul>
+          <li><a href="#bin">bin</a></li>
+          <li><a href="#t">t</a></li>
+          <li><a href="#hooks">hooks</a></li>
+        </ul>
+      </li>
+      <li><a href="#Installation">Installation</a></li>
+    </ul>
+  </li>
+  <li><a href="#CLASSES">CLASSES</a>
+    <ul>
+      <li><a href="#CompUnit%3A%3ARepository">CompUnit::Repository</a>
+        <ul>
+          <li><a href="#Specifying-a-CompUnit%3A%3ARepository">Specifying a CompUnit::Repository</a></li>
+          <li><a href="#new">new</a></li>
+          <li><a href="#short-id">short-id</a></li>
+          <li><a href="#install">install</a></li>
+          <li><a href="#uninstall">uninstall</a></li>
+          <li><a href="#candidates">candidates</a></li>
+        </ul>
+      </li>
+      <li><a href="#CompUnit%3A%3ARepository%3A%3AFileSystem">CompUnit::Repository::FileSystem</a>
+        <ul>
+          <li><a href="#install1">install</a></li>
+        </ul>
+      </li>
+      <li><a href="#CompUnit%3A%3ARepository%3A%3AInstallation">CompUnit::Repository::Installation</a>
+        <ul>
+          <li><a href="#install2">install</a></li>
+        </ul>
+      </li>
+      <li><a href="#Distribution">Distribution</a>
+        <ul>
+          <li><a href="#meta">meta</a></li>
+          <li><a href="#content">content</a></li>
+        </ul>
+      </li>
+      <li><a href="#Distribution%3A%3ALocal%3A%3ATar">Distribution::Local::Tar</a></li>
+      <li><a href="#CompUnit">CompUnit</a>
+        <ul>
+          <li><a href="#new1">new</a></li>
+          <li><a href="#load">load</a></li>
+          <li><a href="#loaded">loaded</a></li>
+          <li><a href="#precomp">precomp</a></li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li><a href="#SYSTEM-VARIABLES">SYSTEM VARIABLES</a>
+    <ul>
+      <li><a href="#RESOURCES">%?RESOURCES</a></li>
+      <li><a href="#CompUnit%3A%3ARepositoryRegistry">CompUnit::RepositoryRegistry</a></li>
+      <li><a href="#REPO">$*REPO</a></li>
+    </ul>
+  </li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>Synopsis 22: Distributions, Recommendations, Delivery and Installation</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 15 March 2014
+
+Last Modified: 27 September 2015
+Version: 6</code></pre>
+
+<h1 id="TERMINOLOGY">TERMINOLOGY</h1>
+
+<p>Because many of the concepts used in this document may be overloaded by other concepts in the mind of the reader, it seems like a good idea to define some terminology first. Please note that these definitions only apply within the context of Perl 6.</p>
+
+<h2 id="compilation-unit">compilation unit</h2>
+
+<p>A piece of code that can be compiled as a unit. It can either exist in a file (and be compiled using <code>use</code> or <code>require</code>), or be presented as a stream of characters for compilation with <code>EVAL</code>. An example of a compilation unit in a file:</p>
+
+<pre><code>lib/JSON/Fast.pm6</code></pre>
+
+<h2 id="distribution">distribution</h2>
+
+<p>A distribution is an archive of some form that can be used to install zero or more compilation units (each stored in a separate file), with any possibly associated files needed for execution. For example:</p>
+
+<pre><code>lib/JSON/Fast.pm6
+lib/JSON/PurePerl.pm6</code></pre>
+
+<p>It has a name for identification, which may or may not coincide with the compilation units in the distribution. An example of a distribution name:</p>
+
+<pre><code>JSON-Fast</code></pre>
+
+<p>It also has a version, to distinguish it from other distributions with the same name. For instance:</p>
+
+<pre><code>1.23</code></pre>
+
+<p>Which, together, are used to create the filename of the distribution, for instance:</p>
+
+<pre><code>JSON-Fast.1.23.tar.gz</code></pre>
+
+<p>Please note that by changing the <code>::</code> from the module specification to a <code>-</code> for the filename of the archive, we are effectively disallowing an owner to upload a distribution for &quot;JSON-Fast&quot; and &quot;JSON::Fast&quot; at the same time. This seems unlikely to become a problem.</p>
+
+<p>A Perl 6 distribution <b>must</b> contain a configuration file named <code>META6.json</code>, containing JSON-encoded information about the contents of the distribution.</p>
+
+<h2 id="owner">owner</h2>
+
+<p>The owner of a distribution is responsible for the development of a distribution. This can either be a single person, or a (semi-)official organisation. The owner of a distribution has a (mnemonic) name, e.g.:</p>
+
+<pre><code>JRANDOM</code></pre>
+
+<p>Please note that the owner is not necessarily the developer of a distribution, although if the owner is a single individual, this is pretty likely.</p>
+
+<h2 id="content-storage">content storage</h2>
+
+<p>A service to which an owner can upload a distribution to and other people can download <b>specific</b> distributions from. This is most likely some online web-service, but it does not need to be. It has a logical name that is essentially a URL. An example would be:</p>
+
+<pre><code>cpan</code></pre>
+
+<p>The (mnemonic) name of the owner usually coincides with the userid or login name used to upload distributions, but does not need to be.</p>
+
+<h2 id="auth">auth</h2>
+
+<p>The <code>auth</code> of a distribution, is a globally unique identifier for a person or organization. It can be constructed from the name of a content storage and the name of the owner, separated by a colon. For example:</p>
+
+<pre><code>cpan:JRANDOM</code></pre>
+
+<p>Please note that this is <b>not</b> an authority, merely an indication of the location where the distribution for that owner was obtained. Typically the auth of a distribution is used to try to load compilation units of already installed distributions, such as in:</p>
+
+<pre><code>use JSON::Fast:auth&lt;cpan:JRANDOM&gt;;</code></pre>
+
+<h2 id="identity">identity</h2>
+
+<p>The identity of a distribution, is the combination of name of the content storage, the name of the owner, name and version of a distribution, separated by colons. For example:</p>
+
+<pre><code>cpan:JRANDOM:JSON-Fast:1.23</code></pre>
+
+<p>There should really be only one unique distribution for a given identity in the world.</p>
+
+<p>The content storage should accept an identity and either directly return the archive for that distribution, or return a URL from which that distribution can be downloaded.</p>
+
+<h2 id="recommendation-manager">recommendation manager</h2>
+
+<p>A service that will translate a request for a compilation unit (with optional owner and/or version and/or content storage specification, like a <code>use</code> statement) into a list of zero or more identities of distributions that match the request.</p>
+
+<p>The recommendation manager is only used during the installation process of the distribution for a wanted compilation unit.</p>
+
+<p>A recommendation manager can be run by a community (like the current Perl 6 ecosystem or the packages list for Perl 5 on CPAN), or by company (for use inside the company itself), or by any reviewing / grading service (for use by anybody wanting to use that service), or by any other person willing to put in the effort.</p>
+
+<p>A request for:</p>
+
+<pre><code>JSON::PurePerl</code></pre>
+
+<p>would yield the identity:</p>
+
+<pre><code>cpan:JRANDOM:JSON-Fast:1.23</code></pre>
+
+<p>because the compilation unit <code>JSON::PurePerl</code> is part of the <code>JSON::Fast</code> distribution.</p>
+
+<p>However, a request for:</p>
+
+<pre><code>JSON::Fast:auth&lt;github:JRANDOM&gt;</code></pre>
+
+<p>would not find anything, because it has the wrong content storage specification (&quot;github&quot; instead of &quot;cpan&quot;).</p>
+
+<p>Please note that a recommendation manager does not need to be bound to a single content storage. In fact, a recommendation manager would be best if being able to supply identities from the best of <b>all</b> worlds. And potentially be able to recommend identities responding to more natural language queries, but that is probably outside the scope of this specification.</p>
+
+<p>A bundle of distributions is basically just a collection of identities that listen to a name (such as <code>Rakudo *</code>). A recommendation manager may provide bundles as part of its service. And packagers may use this information as the source for bundling distributions in their specific packaging system.</p>
+
+<h1 id="DISTRIBUTION">DISTRIBUTION</h1>
+
+<p>A Perl 6 distribution consists of an archive of some form (presumably a .tar.gz, .tar.bz2 or .zip file) which is expected to at least contain a file called &quot;META6.json&quot;. The existence of this file indicates that this distribution is a Perl 6 distribution. This is important for those archive networks that also serve as a content-distribution system for other types of distributions (such as PAUSE / CPAN), so that they can adapt the processing of the contents, or decide to ignore any processing at all (such as CPAN-testers not being able to test Perl 6 distributions (yet)).</p>
+
+<h2 id="META6.json">META6.json</h2>
+
+<p>The META6.json file is a JSON-file that must at least contain a <code>perl</code>, <code>name</code>, <code>version</code> and <code>description</code> section.</p>
+
+<h3 id="meta-version">meta-version</h3>
+
+<p>Required. The version of the META6.json schema in use, as a quoted Version literal (without the &quot;v&quot; prefix). This document describes version 1.</p>
+
+<h3 id="perl">perl</h3>
+
+<p>Mandatory. The minimal perl version for which this distribution can be installed. Specified as a version string. So:</p>
+
+<pre><code>&quot;perl&quot; : &quot;6.d&quot;</code></pre>
+
+<p>would not allow installation on Perl version 6.c</p>
+
+<h3 id="name">name</h3>
+
+<p>Mandatory. The name identifying this distribution. This is usually the name of the main module that this distribution provides. An example of this would be:</p>
+
+<pre><code>&quot;name&quot; : &quot;JSON::Fast&quot;</code></pre>
+
+<h3 id="version">version</h3>
+
+<p>Mandatory. The version literal for this distribution. An example of this would be:</p>
+
+<pre><code>&quot;version&quot; : &quot;1.23&quot;</code></pre>
+
+<h3 id="description">description</h3>
+
+<p>Mandatory. A one line description of this distribution. So, for instance:</p>
+
+<pre><code>&quot;description&quot; : &quot;Providing fast JSON encoding/decoding&quot;</code></pre>
+
+<h3 id="authors">authors</h3>
+
+<p>Optional. A list of (mnemonic) names of people who work / have worked on this distribution. For informational purposes only. An example:</p>
+
+<pre><code>&quot;authors&quot; : [
+  &quot;Janet Random&quot;,
+  &quot;Sam Helpedwithit&quot;
+]</code></pre>
+
+<p>Please note that for identification purposes, only the owner (who uploaded the distribution to the content storage) should be used.</p>
+
+<h3 id="provides">provides</h3>
+
+<p>Mandatory. A list of module - local filename pairs that this distribution makes available to be <code>use</code>d. For example:</p>
+
+<pre><code>&quot;provides&quot; : {
+  &quot;JSON::Fast&quot;     : &quot;lib/JSON/Fast.pm6&quot;,
+  &quot;JSON::PurePerl&quot; : &quot;lib/JSON/PurePerl.pm6&quot;
+}</code></pre>
+
+<p>Please note that the filenames specified only indicate the names of the files in the <b>distribution</b>. The installer may need to mangle filenames to be able support file systems that do not support the file names given (e.g. when they contain Unicode characters where the file system does not support them). This also implies that any installer needs to keep a local database that is able to convert from the module names given, to the actual associated file).</p>
+
+<h3 id="depends">depends</h3>
+
+<p>Optional. A list of run-time dependencies, specified as <code>use</code> strings. To indicate alternatives, it is possible to specify an object with an <code>any</code> key and a list of <code>use</code> strings as a value, instead of just a single use string. So:</p>
+
+<pre><code>&quot;depends&quot; : [
+  &quot;Sereal:auth&lt;cpan:*&gt;:ver(1..*)&quot;,
+  {&quot;any&quot;: [&quot;Archive::Compress&quot;, &quot;Archive::Zlib&quot;]}
+]</code></pre>
+
+<p>would indicate a dependency on Sereal, and either Archive::Compress or Archive::Zlib. An alternative itself may again be a list which in turn may again contain alternatives, i.e. the dependencies form a fully recursive tree.</p>
+
+<p>The dependencies may also be split between different phases, e.g. build time dependencies are only needed on the machine where a package is built, not on the one where it&#39;s installed.</p>
+
+<pre><code>&quot;depends&quot;: {
+  &quot;runtime&quot;: {
+    &quot;requires&quot;: [
+      &quot;Sereal:auth&lt;cpan:*&gt;:ver(1..*)&quot;,
+      &quot;JSON::Fast&quot;
+    ],
+    &quot;recommends&quot;: [
+      &quot;JSON::Pretty&quot;
+    ]
+  },
+  &quot;build&quot;: {
+    &quot;requires&quot;: [
+      &quot;System::Info&quot;
+    ]
+  },
+  &quot;test&quot;: {
+    &quot;requires&quot;: [
+      &quot;File::Temp&quot;
+    ]
+  }
+}</code></pre>
+
+<p>An installer has the option to automatically install any dependencies, if the user has so indicated. Dependencies and alternatives should be tried in the order they are specified. In the case of alternatives, the first one for which the recommendation manager returns an identity should be installed. Failure of installation of an alternative may allow automatic attempts on other alternatives.</p>
+
+<p>Please note that the <code>use</code> strings of compilation units are specified. It is the responsibility of the recommendation manager to turn these into identities of distributions that can be downloaded.</p>
+
+<p>Dependencies need not be Perl 6 only. By using the <code>:from</code> adverb on the <code>use</code> string, dependencies external to Perl 6 can be specified. These could be Perl 5 modules like <code>Mojolicious:from&lt;Perl5</code>&gt;. Two names are reserved:</p>
+
+<h4 id="frombin">:from&lt;bin&gt;</h4>
+
+<p>With <code>curl:from&lt;bin</code>&gt; one can specify on a <code>curl</code> executable be available at the given stage. The installer may only check the availability of this dependency, or it may try to provide this, e.g. by installing the appropriate package to the system.</p>
+
+<h4 id="fromnative">:from&lt;native&gt;</h4>
+
+<p>A dependency like <code>curl:from&lt;native</code>&gt; tells the installer, that the system library with the given name must be present. The name is expanded following the same rules as NativeCall uses, e.g. <code>curl</code> will be expanded to <code>libcurl.so</code> on UNIX-like systems and <code>curl.dll</code> on Windows.</p>
+
+<h4 id="System-specific-values">System specific values</h4>
+
+<p>All information in <code>build</code> and <code>depends</code> is subject to system specific collapsing, i.e. at any point one can specify an object with a <code>by-something.property</code> key and an object as the value. The &quot;somethings&quot; in the key may be <code>env</code>, <code>env-exists</code> for checking environment variables or <code>distro</code>, <code>kernel</code>, <code>raku</code>, <code>vm</code> for Raku&#39;s <code>$*DISTRO</code>, <code>$*KERNEL</code>, <code>$*RAKU</code> and <code>$*VM</code> objects respectively.</p>
+
+<p>The value object is structured like a <code>switch</code> statement with possible values and/or a default value (the empty string) as the key and the value to replace the whole object with on a match.</p>
+
+<p>An example where the name of the only dependency is picked by the currently running VM:</p>
+
+<pre><code>&quot;depends&quot; : {
+  &quot;name&quot; : {
+    &quot;by-vm.name&quot;: {
+      &quot;moar&quot;: &quot;Low::Level::Backend::MoarVM&quot;,
+      &quot;jvm&quot;:  &quot;Low::Level::Backend::JVM&quot;,
+      &quot;&quot;:     &quot;Low::Level::Backend::Generic&quot;,
+    }
+  }
+}</code></pre>
+
+<p>Dynamically determined values may appear anywhere in the dependency specification. e.g. the whole <code>depends</code> section may depend on the distro name. Or just the version of one of the dependencies may depend on the VM backend.</p>
+
+<h4 id="Dependency-hints">Dependency hints</h4>
+
+<p>The META data may provide hints to the installer for how to satisfy the dependency. So if there&#39;s a location where a library can be obtained from for a certain system, this information may be provided as a dependency hint:</p>
+
+<pre><code>&quot;depends&quot;: [
+  {
+    &quot;name&quot;: &quot;archive:from&lt;native&gt;&quot;,
+    &quot;hints&quot;: {
+      &quot;by-kernel.name&quot;: {
+        &quot;win32&quot;: {
+          &quot;url&quot;: &quot;http://www.p6c.org/~jnthn/libarchive/libarchive.dll&quot;,
+          &quot;checksum&quot;: {&quot;sha-256&quot;: &quot;E6836E32802555593AEDAFE1CC00752CBDA&quot;},
+          &quot;target&quot;: &quot;resources/libraries/&quot;
+        }
+        &quot;&quot;: { }
+      }
+    }
+  }
+]</code></pre>
+
+<p>The installer would download the library from the specified <code>url</code> and store it in the <code>resources</code> directory of the build tree. This resource will also automatically added to the <code>resources</code> section of the meta data so it can be accessed through <code>%?RESOURCES</code>.</p>
+
+<p>If the library needs to be built, additional build information can be supplied. The same infrastructure as for the distribution itself can be used.</p>
+
+<pre><code>&quot;depends&quot;: {
+  &quot;runtime&quot;: [
+    {
+      &quot;name&quot;: &quot;svm:from&lt;native&gt;&quot;,
+      &quot;hints&quot;: {
+        &quot;source&quot;: {
+          &quot;builder&quot;: &quot;Distribution::Builder::MakeFromJSON&quot;,
+          &quot;build&quot;: {
+            &quot;src-dir&quot;: &quot;src&quot;,
+            &quot;makefile-variables&quot;: {
+              &quot;VERSION&quot;: &quot;3.22&quot;,
+              &quot;svm&quot;: {&quot;resource&quot;: &quot;libraries/svm&quot;}
+            }
+         }
+      }
+    }
+  ]
+}</code></pre>
+
+<h3 id="emulates">emulates</h3>
+
+<p>Optional. A hash in which the key is the compunit (provided by the distribution) to be aliased, and the value is the use string that should match to get that compilation unit. An example of this would be:</p>
+
+<pre><code>&quot;emulates&quot; : {
+  &quot;JSON::Fast&quot; : &quot;JSON::XS:auth&lt;cpan:MLEHMANN&gt;&quot;
+}</code></pre>
+
+<p>If then later, a program would say:</p>
+
+<pre><code>use JSON::XS;</code></pre>
+
+<p>it would in fact load the <code>JSON::Fast</code> compunit, but make it appear as a <code>JSON::XS</code> compunit, but only if there was no &quot;real&quot; <code>JSON::XS</code> compunit installed that would match the <code>use</code> specification. In other words: if the real thing is available, then it will be used. If it is not, it will fall back to the indicated compilation unit. And it will look like you are using the thing you asked for.</p>
+
+<p>Conversely, if one would do a:</p>
+
+<pre><code>use JSON::Fast;</code></pre>
+
+<p>then later doing a:</p>
+
+<pre><code>use JSON::XS:auth&lt;cpan:MLEHMANN&gt;;</code></pre>
+
+<p>in the same scope would become a no-op, just as if the compunit had already been loaded.</p>
+
+<p>Please note that it is responsibility of the emulating compunit to actually provide a compatible interface with emulated compunit.</p>
+
+<h3 id="supersedes">supersedes</h3>
+
+<p>Optional. Has the same meaning as &quot;emulates&quot; for the <a href="#CompUnit::Repository">&quot;CompUnit::Repository&quot;</a>. But has additional meaning for external packagers: it indicates a potential superseding of the indicated compilation unit from the packagers point of view. See <a href="#superseded-by">&quot;superseded-by&quot;</a>.</p>
+
+<h3 id="superseded-by">superseded-by</h3>
+
+<p>Optional. Has the reverse meaning of &quot;emulates&quot; for the <a href="#CompUnit::Repository">&quot;CompUnit::Repository&quot;</a>. It is a hash in which the key is compunit provided by the distribution, and the value is the <code>use</code> string of the compunit it should be aliased to if that compunit is available. So in this case:</p>
+
+<pre><code>&quot;superseded-by&quot; : {
+  &quot;JSON::Fast&quot; : &quot;SuperJSON:ver(v1.0 .. *)&quot;
+}</code></pre>
+
+<p>it would mean that if a program attempts to load the <code>JSON::Fast</code> compunit of this distribution, it should instead use any <code>SuperJSON</code> compunit that is installed that has a version of 1.0 or higher. In other words: please don&#39;t use my compunit, unless you really have to.</p>
+
+<p>This tag has additional meaning for packagers: if a packager detects a valid <code>supersedes</code> and <code>superseded-by</code> pair in its collection of distributions to be packaged, the packager may decide to only supply the distribution providing the <code>superseded-by</code> compilation unit.</p>
+
+<p>Please note that <code>superseded-by</code> has no meaning as a <code>depends</code>, so an installer should probably not automatically install any <code>superseded-by</code> compunits.</p>
+
+<h3 id="excludes">excludes</h3>
+
+<p>Optional. A hash in which the key is a compilation unit provided by this distribution, and the value is a <code>use</code> string of all compilation units that will be disallowed when attempted to be loaded in the same lexical scope. An example of this would be:</p>
+
+<pre><code>&quot;excludes&quot; : {
+  &quot;JSON::PurePerl&quot; : &quot;JSON::Slow:auth&lt;cpan:*&gt;:ver(1..*)&quot;
+}</code></pre>
+
+<p>So, if a lexical scope loads <code>JSON::PurePerl</code> from this distribution, then attempting to load <code>JSON::Slow</code> will cause a Failure. Please note that this has <b>no</b> meaning for packagers: it is simply a way to provide a better error message if a collision of some sort will occur when both modules are loaded in the same lexical scope.</p>
+
+<h3 id="build-depends">build-depends</h3>
+
+<p>Deprecated. A list of build-time dependencies, specified as <code>use</code> strings. An example of this would be:</p>
+
+<pre><code>&quot;build-depends&quot; : [
+  &quot;Archive::Zip&quot;
+]</code></pre>
+
+<h3 id="test-depends">test-depends</h3>
+
+<p>Deprecated. A list of test-time dependencies, specified as <code>use</code> strings. An example of this would be:</p>
+
+<pre><code>&quot;test-depends&quot; : [
+  &quot;Test:auth&lt;cpan:OVID&gt;&quot;
+]</code></pre>
+
+<h3 id="resources">resources</h3>
+
+<p>Optional. A list of file names, each of them corresponding to a file in the &quot;resources&quot; directory in the distribution. At build time any not-yet existing files should be created. The installer will install all files into a location at its discretion (taking care of file-system case-insensitivity and Unicode-support issues), and make the files available through the <a href="#RESOURCES">&quot;%?RESOURCES&quot;</a> hash.</p>
+
+<h3 id="support">support</h3>
+
+<p>Optional. A hash of key-value pairs regarding support for this distribution. Possible names are: <code>email</code>, <code>mailinglist</code>, <code>bugtracker</code>, <code>source</code>, <code>irc</code>, <code>phone</code>.</p>
+
+<dl>
+
+<dt id="email">email</dt>
+<dd>
+
+<p>The email address of the owner of this distribution, if any.</p>
+
+</dd>
+<dt id="mailinglist">mailinglist</dt>
+<dd>
+
+<p>The mailinglist of users of this distribution, if any.</p>
+
+</dd>
+<dt id="bugtracker">bugtracker</dt>
+<dd>
+
+<p>The bugtracker of this distribution, if any.</p>
+
+</dd>
+<dt id="source">source</dt>
+<dd>
+
+<p>The URL of the source of this distribution, if any.</p>
+
+</dd>
+<dt id="irc">irc</dt>
+<dd>
+
+<p>The URL of the IRC channel where this distribution can be discussed, if any.</p>
+
+</dd>
+<dt id="phone">phone</dt>
+<dd>
+
+<p>A fully qualified phone number (with potential cost indication) that can be used with queries about this distribution.</p>
+
+</dd>
+</dl>
+
+<h3 id="production">production</h3>
+
+<p>Optional. A Boolean to indicate whether or not this is a distribution intended to be used in production. For instance:</p>
+
+<pre><code>&quot;production&quot; : true</code></pre>
+
+<p>By default, a distribution is not ready for production. If a distribution is not ready for production, then it will never be recommended.</p>
+
+<p>Please note that this section is only to be used by <b>installers</b>, giving them the opportunity to decide whether or not to install that distribution. Once a distribution is installed, it can be loaded just like any other distribution.</p>
+
+<h3 id="license">license</h3>
+
+<p>Recommended, even if the license status is unknown, or there is none (see below). The <a href="https://spdx.org/licenses">SPDX</a> license identifier that the package is distributed under.</p>
+
+<p><i>&quot;By providing a short identifier, users can efficiently refer to a license without having to redundantly reproduce the full license&quot;.</i> &#x2015; spdx.org</p>
+
+<p>SPDX license identifiers are meant to be interoperable and are the most widely used standardized identifiers for licenses.</p>
+
+<pre><code>&quot;license&quot; : &quot;Artistic-2.0&quot;</code></pre>
+
+<p>If the license isn&#39;t on the SPDX standardized list, it is highly recommended to include a URL to the text of the license under the support key in addition to the name of the license:</p>
+
+<pre><code>&quot;license&quot; : &quot;Artistic-2.0&quot;,
+&quot;support&quot;: {
+  &quot;license&quot;: &quot;http://www.perlfoundation.org/artistic_license_2_0&quot;
+},</code></pre>
+
+<p>In the case that it is known that the author has choosen no license, <code>NONE</code> should be used:</p>
+
+<pre><code>&quot;license&quot; : &quot;NONE&quot;</code></pre>
+
+<p>In the event that a distributor or some other person does not know the license, and therefore makes no assertion about whether the project is or is not licensed, <code>NOASSERTION</code> should be used:</p>
+
+<pre><code>&quot;license&quot; : &quot;NOASSERTION&#x201D;&quot;</code></pre>
+
+<h3 id="tags">tags</h3>
+
+<p>Optional. A list of general purpose tags. For instance:</p>
+
+<pre><code>&quot;tags&quot; : [
+  &quot;json&quot;,
+  &quot;perl6&quot;
+]</code></pre>
+
+<p>It has no meaning other than the meaning <b>you</b> assign to it.</p>
+
+<h2 id="Special-directories">Special directories</h2>
+
+<p>A distribution may contain several directories that will be handled specially.</p>
+
+<h3 id="bin">bin</h3>
+
+<p>Any file inside this directory, will be installed as a callable shell application.</p>
+
+<h3 id="t">t</h3>
+
+<p>All <code>.t</code> files in this directory, will be tested in alphabetical order, possibly in parallel.</p>
+
+<h3 id="hooks">hooks</h3>
+
+<p>All files in this directory should contain executable Perl 6 code, to be executed at various stages of the install process of this distribution.</p>
+
+<h2 id="Installation">Installation</h2>
+
+<p>Distributions can be installed with an installer. This may be a command-line script, or be some kind of GUI. The installer needs the user to (implicitly) select the <code>CompUnit::Repository</code> in which the distribution should be installed, and the recommendation manager that should be used to convert requests for a compilation unit into an identity of a distribution to be downloaded.</p>
+
+<h1 id="CLASSES">CLASSES</h1>
+
+<h2 id="CompUnit::Repository">CompUnit::Repository</h2>
+
+<p>Base class (interface, really) for the object living in the <a href="#INC">&quot;@?INC&quot;</a> array. Used both for installing compunits, as well as finding a certain compunit by way of its from, longname, auth and ver information.</p>
+
+<h3 id="Specifying-a-CompUnit::Repository">Specifying a CompUnit::Repository</h3>
+
+<p>The specification of a CompUnit::Repository can happen at various places: in a configuration file, on the command-line when starting (with <code>-I</code>), and in code when trying to create a CompUnit::Repository object programmatically.</p>
+
+<p>Each specification consists of a CompUnit::Repository class specification (either explicitly, implicitly, or the short-hand form using the <a href="#short-id">&quot;short-id&quot;</a> identifier), optional named parameters and a location indicator (usually a path or a URL).</p>
+
+<p>Some examples (where CUR is short for CompUnit::Repository):</p>
+
+<pre><code>/foo/bar                    simple CUR::FileSystem in /foo/bar
+file#/foo/bar               (same)
+inst#/installed             simple CUR::Installation in /installed
+inst#name&lt;work&gt;#/installed  (same) but also set %?CUSTOM_LIB&lt;work&gt;
+inst#name[work]#/installed  (same) but more CLI-friendly
+inst#name{work}#/installed  (same) alternate CLI-friendly way
+CompUnit::Repository::Installation#/installed  (same) but with full class name
+CompUnit::Repository::GitHub#masak/html-template      get it from GitHub</code></pre>
+
+<p>Multiple specifications may be concatenated with <code>,</code>. If no class is specified on subsequent specifications, then the previous class specification will be assumed. So:</p>
+
+<pre><code>/foo/bar,/foo/baz           both use CUR::FileSystem
+inst#/installed,/also       both use CUR::Installation
+/foo/bar,inst#/installed    first CUR::FileSystem, second CUR::Installation</code></pre>
+
+<h3 id="new">new</h3>
+
+<pre><code>my $repo = CompUnit::Repository.new( $specification );</code></pre>
+
+<p>Create a new CompUnit::Repository-like object with the given specification, either for inclusion in <a href="#INC">&quot;@?INC&quot;</a>, or to install a distribution. Returns the instantiated object.</p>
+
+<p>Please note that for a given <code>specification</code>, there should always only be one <code>CompUnit::Repository</code> object in a process.</p>
+
+<h3 id="short-id">short-id</h3>
+
+<pre><code>say CompUnit::Repository::FileSystem.short-id;   # &quot;file&quot;</code></pre>
+
+<p>Returns a short <code>\w+</code> identifier string (a <code>tag</code> if you will) to identify the use of this repo, e.g. in strings provided with the <code>-I</code> command line parameter. It should be unique for all of the CompUnit::Repository subclasses loaded. The following <code>short-id</code>&#39;s are pre-defined:</p>
+
+<pre><code>file   CompUnit::Repository::FileSystem
+inst   CompUnit::Repository::Installation</code></pre>
+
+<h3 id="install">install</h3>
+
+<pre><code>my $installed = $repo.install( $dist );</code></pre>
+
+<p>Install the compilation units of a <a href="#Distribution">&quot;Distribution&quot;</a> in the appropriate way for this CompUnit::Repository-like object. May cause a fatal exception if this repository does not support installing. The parameter contains the <a href="#Distribution">&quot;Distribution&quot;</a> object to be installed. Returns True if the distribution was installed, or a <code>Failure</code> if it didn&#39;t.</p>
+
+<p>Of course, any implementation of <a>CompUnit::Repository</a>&#39;s <code>install</code> interface, may decide to accept additional meta-information and store this and make available for later introspection.</p>
+
+<h3 id="uninstall">uninstall</h3>
+
+<pre><code>my $removed = $repo.uninstall( $dist );</code></pre>
+
+<p>The opposite of <a href="#install">&quot;install&quot;</a>.</p>
+
+<h3 id="candidates">candidates</h3>
+
+<pre><code>my @candidates = $repo.candidates( $longname, $auth?, $ver?, $from? );</code></pre>
+
+<p>Return <a>CompUnit</a> candidates given the matching credentials.</p>
+
+<h2 id="CompUnit::Repository::FileSystem">CompUnit::Repository::FileSystem</h2>
+
+<p>The simplest, default case for locating compilation units on a file system. The module name specified should directly map to a file, similar to how Perl 5 this does. Mainly intended to be used in development situations to allow developers to have modules to be available without them having to be installed.</p>
+
+<h3 id="install1">install</h3>
+
+<p>Will fail unconditionally: installing compilation units is done by putting files in the right location.</p>
+
+<h2 id="CompUnit::Repository::Installation">CompUnit::Repository::Installation</h2>
+
+<p>The default case for installed compilation units. Similar to the way Perl 5 installs modules, but with meta-information per object, rather than globally in a <code>packlist</code>. This should be used by installers such as <code>panda</code>.</p>
+
+<h3 id="install2">install</h3>
+
+<pre><code>my $installed = $repo.install( $dist );</code></pre>
+
+<p>Install the given <a href="#Distribution">&quot;Distribution&quot;</a> object in this repo.</p>
+
+<h2 id="Distribution">Distribution</h2>
+
+<p>The class for installing distributions using <a href="#CompUnit::Repository::Installation">&quot;CompUnit::Repository::Installation&quot;</a>. Basically provides the API to access the <code>META6.json</code> file of a distribution. It should at least contain the following methods:</p>
+
+<h3 id="meta">meta</h3>
+
+<pre><code>my $meta = $dist.meta;</code></pre>
+
+<p>Return a Hash with the representation of the meta-data, constructed the same way as in the <code>META6.json</code> specification. Please note that an actual META6.json file does not need to exist, just a representation in that format.</p>
+
+<h3 id="content">content</h3>
+
+<pre><code>my $content = $dist.content( &lt;provides JSON::Fast lib/JSON/Fast.pm6&gt; );
+
+my $content = $dist.content( &lt;resource images fido.png&gt; );</code></pre>
+
+<p>Return the octet-stream as specified by the given keys, navigating through the <code>META6.json</code> hash.</p>
+
+<h2 id="Distribution::Local::Tar">Distribution::Local::Tar</h2>
+
+<p>An implementation of the <code>Distribution</code> API for locally stored <code>.tar</code> files.</p>
+
+<h2 id="CompUnit">CompUnit</h2>
+
+<p>The object that describes a compilation unit. Contains as much meta-data as possible, e.g. from the <code>Distribution</code> object it came from.</p>
+
+<h3 id="new1">new</h3>
+
+<pre><code>my $compunit = CompUnit.new( $path );</code></pre>
+
+<p>Create a new CompUnit object with the given specification. Returns the instantiated object, or <code>Failure</code> if it could not find the <code>path</code>.</p>
+
+<p>Please note that for a given <code>path</code>, there should always only be one <code>CompUnit</code> object in a process. This to prevent reloading the same compilation unit more than once.</p>
+
+<h3 id="load">load</h3>
+
+<pre><code>my $loaded = @candidates[0].load(...);</code></pre>
+
+<p>Returns True if loading of the <code>CompUnit</code> was successful, or a <code>Failure</code> if something went wrong.</p>
+
+<h3 id="loaded">loaded</h3>
+
+<pre><code>my $loaded = $compunit.loaded;</code></pre>
+
+<p>Return whether the compunit has been loaded.</p>
+
+<h3 id="precomp">precomp</h3>
+
+<pre><code>my $precompiled = $compunit.precomp;</code></pre>
+
+<p>Create a pre-compiled version of the CompUnit. Optionally takes an output file argument (default: the same path as the source, with an extension identifying it is a precompiled version), an optional named argument <code>:INC</code> (with default <code>@?INC</code>) and an optional named argument <code>:force</code> to force creation even if the output file already exists.</p>
+
+<h1 id="SYSTEM-VARIABLES">SYSTEM VARIABLES</h1>
+
+<p>Several dynamic variables are available.</p>
+
+<h2 id="RESOURCES">%?RESOURCES</h2>
+
+<p>This hash provides compile and runtime access to files associated with the <a href="#Distribution">&quot;Distribution&quot;</a> of the current compilation unit.</p>
+
+<p>So, if the <code>META6.json</code> file contains this <code>resources</code> section:</p>
+
+<pre><code>&quot;resources&quot; : [
+  &quot;images/fido.png&quot;,
+  &quot;images/zowie.png&quot;,
+  &quot;libraries/inline_helper
+]</code></pre>
+
+<p>then the <code>Distribution</code> is supposed to contain the files <code>resource/images/fido.png</code> and <code>resources/images/zowie.png</code>. After installation, IO objects of such a file would be available through</p>
+
+<pre><code>%?RESOURCES&lt;images&gt;&lt;fido.png&gt;</code></pre>
+
+<p>The absolute path could be obtained with:</p>
+
+<pre><code>%?RESOURCES&lt;images&gt;&lt;fido.png&gt;.absolute</code></pre>
+
+<p>and a handle could be obtained with:</p>
+
+<pre><code>%?RESOURCES&lt;images&gt;&lt;fido.png&gt;.open</code></pre>
+
+<p>without there being any guarantee that this path has anything to do with the path as specified in the distribution. Please also note that the installer will probably mangle filenames of actually installed files.</p>
+
+<p>This means you can have files with Unicode characters in upper/lower case, and still be able to access them when installed on a file system that does not support Unicode.</p>
+
+<h2 id="CompUnit::RepositoryRegistry">CompUnit::RepositoryRegistry</h2>
+
+<p>This class manages the repositories. Use <code>CompUnit::RepositoryRegistry.repository-for-name(&#39;site&#39;)</code> to get the <code>CompUnit::Repository::Installation</code> instance for the &quot;site&quot; repository.</p>
+
+<h2 id="REPO">$*REPO</h2>
+
+<p>This is the head of the linked list of <code>CompUnit::Repository</code> objects that will be queried in turn whenever an attempt should be made to load a compilation unit (be that at compile time with <code>use</code>, or at runtime with <code>require</code>.</p>
+
+<p>The <code>CompUnit::Repository</code> object pointed to by <code>$*REPO</code> will either satisfy a given dependency itself, or hand the request off to it&#39;s <code>.next-repo</code>.</p>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Elizabeth Mattijsen &lt;liz@wenzperl.nl&gt;</code></pre>
+
+
+</body>
+
+</html>
+
+

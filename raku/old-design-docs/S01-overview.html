@@ -1,0 +1,154 @@
+<?xml version="1.0" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<title>S01-overview</title>
+<link rel="stylesheet" href="style.css" type="text/css" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rev="made" href="mailto:bduggan@brian-j7c7403njx.carro.ts.net" />
+</head>
+
+<body>
+
+
+
+<ul id="index"><li class="home"><a href="index.html">&larr; old design docs</a></li>
+  <li><a href="#TITLE">TITLE</a></li>
+  <li><a href="#VERSION">VERSION</a></li>
+  <li><a href="#Project-Plan">Project Plan</a></li>
+  <li><a href="#Random-Thoughts">Random Thoughts</a></li>
+  <li><a href="#About-These-Documents">About These Documents</a>
+    <ul>
+      <li><a href="#Additions">Additions</a></li>
+    </ul>
+  </li>
+  <li><a href="#AUTHORS">AUTHORS</a></li>
+</ul>
+
+<h1 id="TITLE">TITLE</h1>
+
+<p>Synopsis 1: Overview</p>
+
+<h1 id="VERSION">VERSION</h1>
+
+<pre><code>Created: 10 Aug 2004
+
+Last Modified: 11 Feb 2015
+Version: 10</code></pre>
+
+<p>This document originally summarized Apocalypse 1, which covers the initial design concept. That original summary may be found below under &quot;Random Thoughts&quot;. However, these Synopses also contain updates to reflect the evolving design of Perl 6 over time, unlike the Apocalypses, which are frozen in time as &quot;historical documents&quot;. These updates are not marked--if a Synopsis disagrees with its Apocalypse, assume the Synopsis is correct.</p>
+
+<p>Another assumption has been that if we don&#39;t talk about something in these Synopses, it&#39;s the same as it is in Perl 5. Soon we plan to fill in the gaps with the Perl 5 details though.</p>
+
+<h1 id="Project-Plan">Project Plan</h1>
+
+<p>Mostly, we&#39;re just a bunch of ants all cooperating (sort of) to haul food toward the nest (on average). There are many groups of people working on various bits and pieces as they see fit, since this is primarily a volunteer effort.</p>
+
+<p>This document does not attempt to summarize all these subprojects--see <a href="http://perl6.org">http://perl6.org</a> for such information. What we can say here is that, unlike how it was with Perl 5, none of these projects is designed to be the Official Perl. Perl 6 is anything that passes the official test suite. This test suite was initially developed under the Pugs project because that project was at one point the furthest along in exploring the high-level semantics of Perl 6. (Other projects may be better at other things, such as speed or interoperability. This is fine; it is not necessary that all implementations be equally good at everything.) The official test suite is community property, and is intended to be platform neutral, so that Perl 6 is defined primarily by its desired semantics, not by accidents of history.</p>
+
+<p>Another aspect of this is the Perl 6 compiler will be self-hosting. That is, the compiler will eventually compile itself, at least down to the point where various code-generating backends can take over. This largely removes platform dependencies from the frontend, so that only the backends need to worry about platform-specific issues.</p>
+
+<p>But above all, our project plan is simply to help people find a spot where they can feel like they&#39;re creating the future, both for themselves and for others. Around here, that&#39;s what we call fun.</p>
+
+<h1 id="Random-Thoughts">Random Thoughts</h1>
+
+<ul>
+
+<li><p>The word &quot;apocalypse&quot; historically meant merely &quot;a revealing&quot;, and we&#39;re using it in that unexciting sense.</p>
+
+</li>
+<li><p>If you ask for RFCs from the general public, you get a lot of interesting but contradictory ideas, because people tend to stake out polar positions, and none of the ideas can build on each other.</p>
+
+</li>
+<li><p>Larry&#39;s First Law of Language Redesign: Everyone wants the colon.</p>
+
+</li>
+<li><p>RFCs are rated on &quot;PSA&quot;: whether they point out a real <b>P</b>roblem, whether they present a viable <b>S</b>olution, and whether that solution is likely to be <b>A</b>ccepted as part of Perl 6.</p>
+
+</li>
+<li><p>Languages should be redesigned in roughly the same order as you would present the language to a new user.</p>
+
+</li>
+<li><p>Perl 6 should be malleable enough that it can evolve into the imaginary perfect language, Perl 7. This darwinian imperative implies support for multiple syntaxes above and multiple platforms below.</p>
+
+</li>
+<li><p>Many details may change, but the essence of Perl will remain unchanged. Perl will continue to be a multiparadigmatic, context-sensitive language. We are not turning Perl into any other existing language.</p>
+
+</li>
+<li><p>Migration is important. A Perl 6 interpreter, if invoked as &quot;<code>perl</code>&quot;, will assume that it is being fed Perl 5 code unless the code starts with a &quot;class&quot; or &quot;module&quot; keyword, or you specifically tell it you&#39;re running Perl 6 code in some other way, such as by:</p>
+
+<pre><code>#!/usr/bin/perl6
+use v6.0;</code></pre>
+
+<p>Also, a file with a <code>.p6</code> extension may be taken as indicative, as may any other extension containing the digit <code>6</code>, such as <code>p6l</code> or <code>p6m</code> or <code>pl6</code> or <code>pm6</code>. (Though <code>.pl</code> and <code>.pm</code> are still perfectly acceptable extensions as long as the Perl-6-ness is indicated by one of the other indicators.)</p>
+
+</li>
+<li><p>Migration in the other direction is also important. In Perl 6 mode, one can drop back to Perl 5 mode with <code>use v5</code> at the beginning of a lexical block. Such blocks may be nested:</p>
+
+<pre><code>use v6;
+# ...some Perl 6 code...
+{
+    use v5;
+    # ...some Perl 5 code...
+    {
+        use v6;
+        # ...more Perl 6 code...
+    }
+}</code></pre>
+
+<p>Some platforms may restrict this to a subset of Perl 5 when it is not expedient to include a full Perl 5 interpreter. The standard Perl 6 grammar will include the ability to parse a well-behaved subset of Perl 5 on its own (much like PPI does); implementations are required only to support this subset, though of course they may also choose to implement bug-for-bug compatibility.</p>
+
+</li>
+<li><p>Scaling is one of those areas where Perl needs to be multiparadigmatic and context sensitive. Perl 5 code is not strict by default, while Perl 6 code is. But it should be easy to relax with <code>-e</code> or the &#39;no strict&#39; pragma:</p>
+
+<pre><code>perl -e &#39;$x = 1&#39;
+
+#!/usr/bin/perl
+no strict;
+$x = 1;</code></pre>
+
+</li>
+<li><p>It must be possible to write policy metamodules that invoke other modules on the user&#39;s behalf.</p>
+
+</li>
+<li><p>If you want to treat everything as objects in Perl 6, Perl will help you do that. If you don&#39;t want to treat everything as objects, Perl will help you with that viewpoint as well.</p>
+
+</li>
+<li><p>Operators are just functions with funny names and syntax.</p>
+
+</li>
+<li><p>Language designers are still necessary to synthesize unrelated ideas into a coherent whole.</p>
+
+</li>
+<li><p>The language designer is neither omniscient nor omnipotent, and never will be, despite requests for those particular features. Therefore the design process will be spiral, cooperative, and convergent. The rate of convergence is an emergent property, and cannot be forced, only encouraged. As long as anyone is hacking on any implementation of Perl 6 to make it conform to the test suite, or hacking on the test suite to make it reflect consensus of specification, the rate of convergence will be deemed to be positive. If you are unhappy with the current rate of convergence, please cooperate more with someone else you think is interested in convergence.</p>
+
+</li>
+<li><p>The spec will not be frozen prematurely, but will continue to solidify as various aspects of it are proven (or disproven) in various implementations. Many parts of the spec are already effectively frozen, or are in a slushy state. &quot;The future is already here, it&#39;s just unevenly distributed.&quot;</p>
+
+</li>
+<li><p>All specced features that have not been proven in an implementation should be considered somewhat conjectural, even if not so marked. As implementations start to agree on what is practical and what is not, do not be surprised if some features that are currently specced may be deferred to future versions; these should still be considered long-term direction in the evolution of Perl 6 over time, and the short-term design should be conservative in preserving that long-term evolution. Note that we are not in a hurry to defer any sections of the spec, even if that would give the illusion of progress. Convergence of specs and implementations will happen naturally as we get implementations that are closer to the spec. It is quite likely that the first practical implementation will largely determine which features are considered to be required in 6.0.0.</p>
+
+</li>
+<li><p>Everyone is allowed to panic <i>once</i>. However, continual panic will be deemed poisonous. Nobody gets special treatment, even if they think special treatment is necessary for success. This means you.</p>
+
+</li>
+</ul>
+
+<h1 id="About-These-Documents">About These Documents</h1>
+
+<p>If you are reading the HTML version, it is generated from the POD sources in the specs repository under <a href="https://github.com/perl6/specs">https://github.com/perl6/specs</a>, so edit it there in the git repository if you would like to make changes.</p>
+
+<h2 id="Additions">Additions</h2>
+
+<p>Please post errors and feedback to perl6-language. If you are making a general laundry list, please separate messages by topic.</p>
+
+<h1 id="AUTHORS">AUTHORS</h1>
+
+<pre><code>Larry Wall</code></pre>
+
+
+</body>
+
+</html>
+
+
