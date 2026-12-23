@@ -44,7 +44,17 @@
                      font: 1.2rem monospace; background: #ffffff; border: 0; border-radius: 0; cursor: pointer; }
       #info .name { font-weight: bold; }
       #info .links { display: flex; flex-wrap: wrap; gap: 0 1em; }
-      #zoom button, #home, #query, #clear, #message:not(:empty), #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
+      /* the route, and where it starts */
+      #route path { vector-effect: non-scaling-stroke; fill: none; stroke: #ff028d; stroke-width: 6px;
+                    stroke-linejoin: round; stroke-linecap: round; }
+      #route .casing { stroke: #ffffff; stroke-width: 10px; }
+      #origin { position: absolute; left: 0; top: 0; width: 24px; height: 24px; z-index: 1; pointer-events: none;
+                fill: #ffffff; stroke: #ff028d; stroke-width: 5px; }
+      /* where we are, while navigating */
+      #me { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; pointer-events: none;
+            fill: #0485d1; stroke: #ffffff; stroke-width: 3px; }
+      #map.picking, #map.picking #outline, #map.picking #pin { cursor: crosshair; }
+      #zoom button, #home, #query, #clear, #message:not(:empty), #cue:not(:empty), #trip button, #mode, #steps, #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
       #zoom, #home, #search, #credit { z-index: 100; }
       #zoom { position: absolute; top: .5rem; left: .5rem; display: flex; flex-direction: column; }
       #home { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; padding: 0; }
@@ -60,6 +70,19 @@
                border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
       #message { display: block; width: fit-content; background: #ffffff; }
       #message:not(:empty) { padding: .2rem .5rem; }
+      #cue:not(:empty) { display: block; margin-top: .3rem; padding: .4rem .5rem; font-size: 1.2rem; font-weight: bold;
+                         background: #ffffff; border: 1px solid #c5c9c7; }
+      #trip { margin-top: .3rem; width: min(22rem, 100vw - 3.9rem); }
+      #from { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+      #trip button, #mode { font: 1rem monospace; height: 2.4rem; color: #000000; background: #ffffff;
+                            border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+      #trip button[aria-expanded=true], #trip button[aria-pressed=true] { background: #ffff14; }
+      #steps { margin-top: .3rem; background: #ffffff; border: 1px solid #c5c9c7; }
+      #steps summary { padding: .4rem .5rem; font-weight: bold; cursor: pointer; }
+      #steps ol { max-height: 40vh; overflow: auto; margin: 0; padding: 0 .5rem .4rem 2.5rem; touch-action: pan-y; }
+      #steps [aria-current] { background: #ffff14; font-weight: bold; }
+      #trip.guiding ol { max-height: 25vh; } /* leave room for the map */
+      [hidden] { display: none !important; }
       #credit { position: absolute; right: 0; bottom: 0; padding: .2rem .4rem; background: #ffffff; }
     </style>
   </head>
@@ -72,7 +95,9 @@
       </symbol>
     </svg>
     <div id="map"><canvas id="sheet"></canvas>
-      <svg id="shapes"><g id="outline"><path class="casing"/><path/></g></svg>
+      <svg id="shapes"><g id="outline"><path class="casing"/><path/></g><g id="route"><path class="casing"/><path/></g></svg>
+      <svg id="origin" viewBox="0 0 24 24" style="display: none"><circle cx="12" cy="12" r="7"/></svg>
+      <svg id="me" viewBox="0 0 28 28" style="display: none"><circle cx="14" cy="14" r="10"/></svg>
       <svg id="pin" viewBox="0 0 24 32" style="display: none"><path d="M12 31L2 12L12 1L22 12Z"/></svg>
       <svg id="here" viewBox="0 0 24 24" style="display: none"><use href="#locate"/></svg>
       <div id="name" style="display: none"></div>
@@ -87,12 +112,28 @@
       <input id="query" type="search" placeholder="find a place" aria-label="find a place">
       <button id="clear" type="button" aria-label="clear the search result" hidden>clear</button>
       <output id="message"></output>
+      <div id="trip" hidden>
+        <button id="nav" type="button" aria-expanded="false" aria-controls="from">nav</button>
+        <button id="go" type="button" hidden>START</button>
+        <output id="cue"></output>
+        <div id="from" hidden>
+          <select id="mode" aria-label="how to travel">
+            <option value="auto">drive</option>
+            <option value="bicycle">bike</option>
+            <option value="pedestrian">walk</option>
+          </select>
+          <button id="from-here" type="button" aria-label="from my location">from me</button>
+          <button id="from-map" type="button" aria-pressed="false" aria-label="from a point on the map">from map</button>
+        </div>
+        <details id="steps" hidden><summary></summary><ol></ol></details>
+      </div>
     </form>
     <div id="credit">
       <a href="https://openfreemap.org">OpenFreeMap</a>
       <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
       Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
       Buildings from <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>
+      Directions from <a href="https://valhalla.openstreetmap.de">Valhalla</a>
       Colors from the <a href="https://xkcd.com/color/rgb/">xkcd color survey</a>
     </div>
     <script src="map.js"></script>
