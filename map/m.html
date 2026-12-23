@@ -19,26 +19,59 @@
       .layer { position: absolute; left: 0; top: 0; pointer-events: none; }
       .label { position: absolute; white-space: nowrap;
                color: #000000; text-shadow: 1px 1px #ffffff, -1px 1px #ffffff, 1px -1px #ffffff, -1px -1px #ffffff; }
-      #zoom, #search, #credit { z-index: 100; }
+      #shapes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+      #outline { pointer-events: auto; cursor: pointer; stroke: #aa23ff; stroke-linejoin: round; stroke-linecap: round; }
+      #outline path { vector-effect: non-scaling-stroke; }
+      #outline.area { fill: #aa23ff; fill-opacity: .2; fill-rule: evenodd; stroke-width: 4px; }
+      #outline.line { fill: none; stroke-width: 7px; }
+      #outline .casing { fill: none; stroke: #ffffff; }
+      #outline.area .casing { stroke-width: 9px; }
+      #outline.line .casing { stroke-width: 13px; }
+      #pin { position: absolute; left: 0; top: 0; width: 24px; height: 32px; z-index: 1; cursor: pointer;
+             fill: #aa23ff; stroke: #ffffff; stroke-width: 1.5px; }
+      #name { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; box-sizing: border-box;
+              width: max-content; max-width: 16rem; padding: .1rem .4rem; text-align: center;
+              font-weight: bold; background: #ffff14; border: 2px solid #35063e; }
+      #info { position: absolute; left: 0; top: 0; z-index: 2; box-sizing: border-box;
+              width: max-content; max-width: min(20rem, 80vw); max-height: 45vh; overflow: auto;
+              padding: .4rem .6rem; background: #ffffff; border: 1px solid #c5c9c7;
+              overflow-wrap: anywhere; cursor: auto; user-select: text; touch-action: auto; }
+      #info .close { position: sticky; top: 0; float: right; width: 2em; height: 2em; margin: -.4rem -.6rem 0 .4rem;
+                     font: 1.2rem monospace; background: #ffffff; border: 0; border-radius: 0; cursor: pointer; }
+      #info .name { font-weight: bold; }
+      #info .links { display: flex; flex-wrap: wrap; gap: 0 1em; }
+      #zoom button, #home, #query, #clear, #message:not(:empty), #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
+      #zoom, #home, #search, #credit { z-index: 100; }
       #zoom { position: absolute; top: .5rem; left: .5rem; display: flex; flex-direction: column; }
-      #zoom button { font: 1.2rem monospace; width: 2em; height: 2em; background: #ffffff;
+      #home { position: absolute; top: 6.3rem; left: .5rem; }
+      #zoom button, #home { font: 1.2rem monospace; width: 2em; height: 2em; background: #ffffff;
                      border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
       #search { position: absolute; top: .5rem; left: 3.4rem; }
       #query { font: 1rem monospace; box-sizing: border-box; width: 14rem; height: 2.4rem;
                padding: 0 .5rem; background: #ffffff; border: 1px solid #c5c9c7; border-radius: 0; }
+      #query, #clear { vertical-align: top; }
+      #clear { font: 1rem monospace; height: 2.4rem; background: #ffffff;
+               border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
       #message { display: block; width: fit-content; background: #ffffff; }
       #message:not(:empty) { padding: .2rem .5rem; }
       #credit { position: absolute; right: 0; bottom: 0; padding: .2rem .4rem; background: #ffffff; }
     </style>
   </head>
   <body>
-    <div id="map"><canvas id="sheet"></canvas></div>
+    <div id="map"><canvas id="sheet"></canvas>
+      <svg id="shapes"><g id="outline"><path class="casing"/><path/></g></svg>
+      <svg id="pin" viewBox="0 0 24 32" style="display: none"><path d="M12 31L2 12L12 1L22 12Z"/></svg>
+      <div id="name" style="display: none"></div>
+      <div id="info" style="display: none"></div>
+    </div>
     <div id="zoom">
       <button id="in" aria-label="zoom in">+</button>
       <button id="out" aria-label="zoom out">-</button>
     </div>
+    <button id="home" aria-label="go to my location" title="go to my location">⌂</button>
     <form id="search">
       <input id="query" type="search" placeholder="find a place" aria-label="find a place">
+      <button id="clear" type="button" aria-label="clear the search result" hidden>clear</button>
       <output id="message"></output>
     </form>
     <div id="credit">
