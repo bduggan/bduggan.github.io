@@ -1,0 +1,80 @@
+/* every color is from the xkcd color survey: https://xkcd.com/color/rgb/ */
+html, body { height: 100%; margin: 0; font-family: monospace;
+             color: #000000; background: #ffffff;
+             /* a pinch zooms the map, never the page, even if a finger is on a button */
+             touch-action: none; }
+a { color: #0343df; }  a:visited { color: #7e1e9c; }
+button, input { color: #000000; }
+::placeholder { color: #59656d; opacity: 1; }
+:focus-visible { outline: 2px solid #0485d1; }
+#map { position: absolute; inset: 0; overflow: hidden; background: #fff4f2;
+       cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+#map:active { cursor: grabbing; }
+#sheet { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.layer { position: absolute; left: 0; top: 0; pointer-events: none; }
+.label { position: absolute; white-space: nowrap;
+         color: #000000; -webkit-text-stroke: 4px #ffffff; paint-order: stroke fill; }
+.label.inside { -webkit-text-stroke: 0; } /* the street is behind it */
+#shapes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#outline { pointer-events: auto; cursor: pointer; stroke: #aa23ff; stroke-linejoin: round; stroke-linecap: round; }
+#outline path { vector-effect: non-scaling-stroke; }
+#outline.area { fill: #aa23ff; fill-opacity: .2; fill-rule: evenodd; stroke-width: 4px; }
+#outline.line { fill: none; stroke-width: 7px; }
+#outline .casing { fill: none; stroke: #ffffff; }
+#outline.area .casing { stroke-width: 9px; }
+#outline.line .casing { stroke-width: 13px; }
+#pin { position: absolute; left: 0; top: 0; width: 24px; height: 32px; z-index: 1; cursor: pointer;
+       fill: #aa23ff; stroke: #ffffff; stroke-width: 1.5px; }
+#here { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; cursor: pointer;
+        color: #aa23ff; background: #ffffff; border-radius: 50%; }
+#name { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; box-sizing: border-box;
+        width: max-content; max-width: 16rem; padding: .1rem .4rem; text-align: center;
+        font-weight: bold; background: #ffff14; border: 2px solid #35063e; }
+#info { position: absolute; left: 0; top: 0; z-index: 2; box-sizing: border-box;
+        width: max-content; max-width: min(20rem, 80vw); max-height: 45vh; overflow: auto;
+        padding: .4rem .6rem; background: #ffffff; border: 1px solid #c5c9c7;
+        overflow-wrap: anywhere; cursor: auto; -webkit-user-select: text; user-select: text; touch-action: auto; }
+#info .close { position: sticky; top: 0; float: right; width: 2em; height: 2em; margin: -.4rem -.6rem 0 .4rem;
+               font: 1.2rem monospace; background: #ffffff; border: 0; border-radius: 0; cursor: pointer; }
+#info .name { font-weight: bold; }
+#info .links { display: flex; flex-wrap: wrap; gap: 0 1em; }
+/* the route, and where it starts */
+#route path { vector-effect: non-scaling-stroke; fill: none; stroke: #ff028d; stroke-width: 6px;
+              stroke-linejoin: round; stroke-linecap: round; }
+#route .casing { stroke: #ffffff; stroke-width: 10px; }
+#origin { position: absolute; left: 0; top: 0; width: 24px; height: 24px; z-index: 1; pointer-events: none;
+          fill: #ffffff; stroke: #ff028d; stroke-width: 5px; }
+/* where we are, while navigating */
+#me { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; pointer-events: none;
+      fill: #0485d1; stroke: #ffffff; stroke-width: 3px; }
+#map.picking, #map.picking #outline, #map.picking #pin { cursor: crosshair; }
+#zoom button, #home, #query, #clear, #message:not(:empty), #cue:not(:empty), #trip button, #mode, #steps, #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
+#zoom, #home, #search, #credit { z-index: 100; }
+#zoom { position: absolute; top: .5rem; left: .5rem; display: flex; flex-direction: column; }
+#home { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; padding: 0; }
+#home svg { width: 1.5rem; height: 1.5rem; }
+#zoom button, #home { font: 1.2rem monospace; width: 2em; height: 2em; background: #ffffff;
+               border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+#search { position: absolute; top: .5rem; left: 3.4rem; }
+#query { font: 1rem monospace; box-sizing: border-box; height: 2.4rem;
+         width: min(14rem, 100vw - 11.5rem); /* leave room for the buttons on a phone */
+         padding: 0 .5rem; background: #ffffff; border: 1px solid #c5c9c7; border-radius: 0; }
+#query, #clear { vertical-align: top; }
+#clear { font: 1rem monospace; height: 2.4rem; background: #ffffff;
+         border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+#message { display: block; width: fit-content; background: #ffffff; }
+#message:not(:empty) { padding: .2rem .5rem; }
+#cue:not(:empty) { display: block; margin-top: .3rem; padding: .4rem .5rem; font-size: 1.2rem; font-weight: bold;
+                   background: #ffffff; border: 1px solid #c5c9c7; }
+#trip { margin-top: .3rem; width: min(22rem, 100vw - 3.9rem); }
+#from { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+#trip button, #mode { font: 1rem monospace; height: 2.4rem; color: #000000; background: #ffffff;
+                      border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+#trip button[aria-expanded=true], #trip button[aria-pressed=true] { background: #ffff14; }
+#steps { margin-top: .3rem; background: #ffffff; border: 1px solid #c5c9c7; }
+#steps summary { padding: .4rem .5rem; font-weight: bold; cursor: pointer; }
+#steps ol { max-height: 40vh; overflow: auto; margin: 0; padding: 0 .5rem .4rem 2.5rem; touch-action: pan-y; }
+#steps [aria-current] { background: #ffff14; font-weight: bold; }
+#trip.guiding ol { max-height: 25vh; } /* leave room for the map */
+[hidden] { display: none !important; }
+#credit { position: absolute; right: 0; bottom: 0; padding: .2rem .4rem; background: #ffffff; }

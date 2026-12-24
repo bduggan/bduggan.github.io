@@ -3090,4 +3090,3 @@ R.main(async () => {
     R.sink(R.rs(R.cc(), await R.mc(R.construct(c_Controls, R.named([["view", v_view], ["movement", v_movement], ["marker", v_marker], ["guide", v_guide], ["directions", v_directions], ["search", v_search], ["address", v_address]])), "listen")));
     R.sink(R.mc(v_address, "read-hash"));
 }, { mainExit: true });
-//# sourceMappingURL=map.js.map
