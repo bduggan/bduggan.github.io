@@ -104,6 +104,13 @@ button, input { color: #000000; }
 #from { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
 #trip button, #mode { font: 1rem monospace; height: 2.4rem; color: #000000; background: #ffffff;
                       border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+/* recent searches to start from, like the list below the box */
+#origins { flex: 0 0 100%; box-sizing: border-box; max-height: 40vh; overflow: auto; margin: 0; padding: 0;
+           list-style: none; background: #ffffff; border: 1px solid #c5c9c7; touch-action: pan-y; }
+#trip #origins button { display: block; box-sizing: border-box; width: 100%; height: auto; padding: .5rem; text-align: left;
+                        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; box-shadow: none; }
+#trip #origins button:hover, #trip #origins button:focus-visible { background: #ffff14; }
+#trip #origins button:focus-visible { outline-offset: -2px; }
 #trip button[aria-expanded=true], #trip button[aria-pressed=true] { background: #ffff14; }
 #steps { margin-top: .3rem; background: #ffffff; border: 1px solid #c5c9c7; }
 #steps summary { padding: .4rem .5rem; font-weight: bold; cursor: pointer; }
