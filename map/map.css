@@ -15,6 +15,19 @@ button, input { color: #000000; }
 .label { position: absolute; white-space: nowrap;
          color: #000000; -webkit-text-stroke: 4px #ffffff; paint-order: stroke fill; }
 .label.inside { -webkit-text-stroke: 0; } /* the street is behind it */
+/* a point of interest: a dot right on it, which is the middle of the element, and the name below */
+.poi { line-height: 14px; padding-top: 24px; pointer-events: auto; cursor: pointer; }
+/* like a link; a finger does not hover, and would leave it blue after a tap */
+@media (hover: hover) { #map:not(.picking) .poi:hover { color: #0343df; -webkit-text-stroke-color: #ffff14; } }
+.poi::before { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+               transform: translate(-50%, -50%); border: 1.5px solid #ffffff; border-radius: 50%; }
+.transit::before { background: #0343df; }
+.nature::before { background: #15b01a; }
+.sight::before { background: #7e1e9c; }
+.civic::before { background: #653700; }
+.health::before { background: #e50000; }
+.food::before { background: #f97306; }
+.shop::before { background: #c20078; }
 #shapes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 #outline { pointer-events: auto; cursor: pointer; stroke: #aa23ff; stroke-linejoin: round; stroke-linecap: round; }
 #outline path { vector-effect: non-scaling-stroke; }
@@ -53,7 +66,7 @@ button, input { color: #000000; }
 /* where we are, while navigating */
 #me { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; pointer-events: none;
       fill: #0485d1; stroke: #ffffff; stroke-width: 3px; }
-#map.picking, #map.picking #outline, #map.picking #pin { cursor: crosshair; }
+#map.picking, #map.picking #outline, #map.picking #pin, #map.picking .poi { cursor: crosshair; }
 #zoom button, #home, #query, #clear, #recent, #message:not(:empty), #cue:not(:empty), #trip button, #mode, #steps, #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
 #home, #search, #corner { z-index: 100; }
 /* the zoom buttons stay above the credit, however many lines it needs */
