@@ -18,19 +18,25 @@
       <svg id="shapes"><g id="outline"><path class="casing"/><path/></g><g id="route"><path class="casing"/><path/></g></svg>
       <svg id="origin" viewBox="0 0 24 24" style="display: none"><circle cx="12" cy="12" r="7"/></svg>
       <svg id="me" viewBox="0 0 28 28" style="display: none"><circle cx="14" cy="14" r="10"/></svg>
-      <svg id="pin" viewBox="0 0 24 32" style="display: none"><path d="M12 31L2 12L12 1L22 12Z"/></svg>
+      <svg id="pin" viewBox="0 0 36 52" style="display: none">
+        <linearGradient id="shade"><stop class="lit"/><stop class="glint" offset=".3"/><stop class="lit" offset=".55"/><stop class="dark" offset="1"/></linearGradient>
+        <!-- the same silhouette, laid on the ground from the tip -->
+        <path class="shadow" transform="matrix(1 0 -.7 .4 35.7 30.6)" d="M11 5.5A7 3.5 0 0 1 25 5.5V17.81A15 7 0 0 1 32.49 25.81L19 49.26Q18 51 17 49.26L3.51 25.81A15 7 0 0 1 11 17.81Z"/>
+        <path class="casing" d="M11 5.5A7 3.5 0 0 1 25 5.5V17.81A15 7 0 0 1 32.49 25.81L19 49.26Q18 51 17 49.26L3.51 25.81A15 7 0 0 1 11 17.81Z"/>
+        <path fill="url(#shade)" d="M3.51 25.81L17 49.26Q18 51 19 49.26L32.49 25.81Z"/>
+        <ellipse class="top" cx="18" cy="24" rx="15" ry="7"/>
+        <path fill="url(#shade)" d="M11 5.5V24A7 3.5 0 0 0 25 24V5.5Z"/>
+        <ellipse class="top" cx="18" cy="5.5" rx="7" ry="3.5"/>
+      </svg>
       <svg id="here" viewBox="0 0 24 24" style="display: none"><use href="#locate"/></svg>
       <div id="name" style="display: none"></div>
       <div id="info" style="display: none"></div>
     </div>
-    <div id="zoom">
-      <button id="in" aria-label="zoom in">+</button>
-      <button id="out" aria-label="zoom out">-</button>
-    </div>
     <button id="home" aria-label="go to my location" title="go to my location"><svg viewBox="0 0 24 24"><use href="#locate"/></svg></button>
     <form id="search">
-      <input id="query" type="search" placeholder="find a place" aria-label="find a place">
+      <input id="query" type="search" placeholder="find a place" aria-label="find a place" autocomplete="off">
       <button id="clear" type="button" aria-label="clear the search result" hidden>clear</button>
+      <div id="recent" hidden><ul aria-label="recent searches"></ul><button id="forget" type="button">clear recent searches</button></div>
       <output id="message"></output>
       <div id="trip" hidden>
         <button id="nav" type="button" aria-expanded="false" aria-controls="from">nav</button>
@@ -48,13 +54,19 @@
         <details id="steps" hidden><summary></summary><ol></ol></details>
       </div>
     </form>
-    <div id="credit">
-      <a href="https://openfreemap.org">OpenFreeMap</a> •
-      <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> •
-      Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> •
-      Buildings from <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> •
-      Directions from <a href="https://valhalla.openstreetmap.de">Valhalla</a> •
-      Colors from the <a href="https://xkcd.com/color/rgb/">xkcd color survey</a>
+    <div id="corner">
+      <div id="zoom">
+        <button id="in" aria-label="zoom in">+</button>
+        <button id="out" aria-label="zoom out">-</button>
+      </div>
+      <div id="credit">
+        <a href="https://openfreemap.org">OpenFreeMap</a> •
+        <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> •
+        Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> •
+        Buildings from <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> •
+        Directions from <a href="https://valhalla.openstreetmap.de">Valhalla</a> •
+        Colors from the <a href="https://xkcd.com/color/rgb/">xkcd color survey</a>
+      </div>
     </div>
     <script type="module" src="map.js"></script>
   </body>

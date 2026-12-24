@@ -23,8 +23,14 @@ button, input { color: #000000; }
 #outline .casing { fill: none; stroke: #ffffff; }
 #outline.area .casing { stroke-width: 9px; }
 #outline.line .casing { stroke-width: 13px; }
-#pin { position: absolute; left: 0; top: 0; width: 24px; height: 32px; z-index: 1; cursor: pointer;
-       fill: #aa23ff; stroke: #ffffff; stroke-width: 1.5px; }
+#pin { position: absolute; left: 0; top: 0; width: 36px; height: 52px; z-index: 1; cursor: pointer;
+       overflow: visible; } /* the shadow falls outside, so the tip stays at the bottom center */
+#pin .casing { fill: #ffffff; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }
+#pin .top { fill: #c79fef; }
+#pin .lit { stop-color: #aa23ff; }
+#pin .glint { stop-color: #c79fef; }
+#pin .dark { stop-color: #35063e; }
+#pin .shadow { fill: #000000; fill-opacity: .4; filter: blur(1px); pointer-events: none; }
 #here { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; cursor: pointer;
         color: #aa23ff; background: #ffffff; border-radius: 50%; }
 #name { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; box-sizing: border-box;
@@ -48,25 +54,40 @@ button, input { color: #000000; }
 #me { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 1; pointer-events: none;
       fill: #0485d1; stroke: #ffffff; stroke-width: 3px; }
 #map.picking, #map.picking #outline, #map.picking #pin { cursor: crosshair; }
-#zoom button, #home, #query, #clear, #message:not(:empty), #cue:not(:empty), #trip button, #mode, #steps, #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
-#zoom, #home, #search, #credit { z-index: 100; }
-#zoom { position: absolute; top: .5rem; left: .5rem; display: flex; flex-direction: column; }
+#zoom button, #home, #query, #clear, #recent, #message:not(:empty), #cue:not(:empty), #trip button, #mode, #steps, #name, #info, #credit { box-shadow: 3px 3px 6px #00000080; }
+#home, #search, #corner { z-index: 100; }
+/* the zoom buttons stay above the credit, however many lines it needs */
+#corner { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-end;
+          pointer-events: none; }
+#zoom, #credit { pointer-events: auto; }
+#zoom { display: flex; flex-direction: column; margin: 0 .5rem .5rem 0; }
 #home { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; padding: 0; }
 #home svg { width: 1.5rem; height: 1.5rem; }
 #zoom button, #home { font: 1.2rem monospace; width: 2em; height: 2em; background: #ffffff;
                border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
-#search { position: absolute; top: .5rem; left: 3.4rem; }
+#search { position: absolute; top: .5rem; left: .5rem; }
 #query { font: 1rem monospace; box-sizing: border-box; height: 2.4rem;
-         width: min(14rem, 100vw - 11.5rem); /* leave room for the buttons on a phone */
+         width: min(14rem, 100vw - 8.6rem); /* leave room for the buttons on a phone */
          padding: 0 .5rem; background: #ffffff; border: 1px solid #c5c9c7; border-radius: 0; }
 #query, #clear { vertical-align: top; }
 #clear { font: 1rem monospace; height: 2.4rem; background: #ffffff;
          border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
+/* over whatever is below the box */
+#recent { position: absolute; left: 0; top: 2.7rem; z-index: 1; width: min(22rem, 100vw - 1rem);
+          background: #ffffff; border: 1px solid #c5c9c7; box-sizing: border-box; }
+#recent ul { max-height: 40vh; overflow: auto; margin: 0; padding: 0; list-style: none; touch-action: pan-y; }
+#recent button { display: block; box-sizing: border-box; width: 100%; padding: .5rem; text-align: left;
+                 overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                 font: 1rem monospace; background: #ffffff; border: 0; border-radius: 0; cursor: pointer; }
+#recent button:hover, #recent button:focus-visible { background: #ffff14; }
+#recent button:focus-visible { outline-offset: -2px; }
+#recent #forget { color: #59656d; border-top: 1px solid #c5c9c7; }
+#recent #forget:hover, #recent #forget:focus-visible { color: #000000; }
 #message { display: block; width: fit-content; background: #ffffff; }
 #message:not(:empty) { padding: .2rem .5rem; }
 #cue:not(:empty) { display: block; margin-top: .3rem; padding: .4rem .5rem; font-size: 1.2rem; font-weight: bold;
                    background: #ffffff; border: 1px solid #c5c9c7; }
-#trip { margin-top: .3rem; width: min(22rem, 100vw - 3.9rem); }
+#trip { margin-top: .3rem; width: min(22rem, 100vw - 1rem); }
 #from { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
 #trip button, #mode { font: 1rem monospace; height: 2.4rem; color: #000000; background: #ffffff;
                       border: 1px solid #c5c9c7; border-radius: 0; cursor: pointer; }
@@ -77,4 +98,4 @@ button, input { color: #000000; }
 #steps [aria-current] { background: #ffff14; font-weight: bold; }
 #trip.guiding ol { max-height: 25vh; } /* leave room for the map */
 [hidden] { display: none !important; }
-#credit { position: absolute; right: 0; bottom: 0; padding: .2rem .4rem; background: #ffffff; }
+#credit { padding: .2rem .4rem; background: #ffffff; }
