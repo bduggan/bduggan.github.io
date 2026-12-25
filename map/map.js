@@ -9,23 +9,21 @@ R.main(async () => {
     const _lit5 = R.mkRat(5n, 10n);
     const _lit6 = R.mkRat(5n, 10n);
     const _lit7 = R.mkRat(16n, 10n);
-    const _lit8 = R.mkRat(5n, 10n);
-    const _lit9 = R.mkRat(5n, 10n);
-    const _lit10 = R.mkRat(135n, 100n);
-    const _lit11 = R.mkRat(16n, 10n);
-    const _lit12 = R.mkRat(5n, 1000n);
-    const _lit13 = R.mkRat(2n, 100n);
-    const _lit14 = R.mkRat(14n, 10n);
-    const _lit15 = R.mkRat(16n, 10n);
-    const _lit16 = R.mkRat(3n, 10n);
-    const _lit17 = R.mkRat(1609344n, 1000n);
-    const _lit18 = new R.RNum(1000000.0);
-    const _lit19 = new R.RNum(1000000.0);
-    const _lit20 = R.mkRat(5n, 100n);
-    const _lit21 = R.mkRat(15n, 10n);
-    const _lit22 = R.mkRat(1n, 10n);
-    const _lit23 = R.mkRat(6n, 10n);
-    const _lit24 = R.mkRat(2n, 10n);
+    const _lit8 = R.mkRat(135n, 100n);
+    const _lit9 = R.mkRat(16n, 10n);
+    const _lit10 = R.mkRat(5n, 1000n);
+    const _lit11 = R.mkRat(2n, 100n);
+    const _lit12 = R.mkRat(14n, 10n);
+    const _lit13 = R.mkRat(16n, 10n);
+    const _lit14 = R.mkRat(3n, 10n);
+    const _lit15 = R.mkRat(1609344n, 1000n);
+    const _lit16 = new R.RNum(1000000.0);
+    const _lit17 = new R.RNum(1000000.0);
+    const _lit18 = R.mkRat(5n, 100n);
+    const _lit19 = R.mkRat(15n, 10n);
+    const _lit20 = R.mkRat(1n, 10n);
+    const _lit21 = R.mkRat(6n, 10n);
+    const _lit22 = R.mkRat(2n, 10n);
     let v___0 = R.Any;
     const __m1 = (() => {
         let v___0 = R.Any;
@@ -433,7 +431,7 @@ R.main(async () => {
     const q_m3_3 = __m3["v_MAX_2dZOOM"];
     const __m4 = (() => {
         let v___0 = R.Any;
-        const v_WORKER = "worker.js?d576c059";
+        const v_WORKER = "worker.js?e6480afa";
         function m_Workers__hire_2dworkers(self) {
             let _t1;
             let v__bang = R.Nil;
@@ -559,8 +557,8 @@ R.main(async () => {
         }, 1, 1)), "roomy"));
         }
         const c_Rules = R.defClass("Rules", { parents: [], roles: [], isRole: false, attrs: [], methods: { "table": m_Rules__table, "poi": m_Rules__poi, "roomy": m_Rules__roomy } });
-        let a_rules = R.newArray(R.mc(R.mc("landcover       wood         fill    #9be5aa\nlandcover       grass        fill    #cffdbc\nlandcover       wetland      fill    #c3fbf4\nlandcover       sand         fill    #fbeeac\nlandcover       ice          fill    #d7fffe\npark            *            fill    #bcecac\nlanduse         cemetery     fill    #b7e1a1\nlanduse         hospital     fill    #ffcfdc\nlanduse         school       fill    #e6daa6\nlanduse         industrial   fill    #d8dcd6\nwater           *            fill    #0485d1\nwaterway        *            stroke  #7bc8f6  1.5\naeroway         *            fill    #c5c9c7\naeroway         runway       stroke  #acc2d9  8\naeroway         taxiway      stroke  #acc2d9  2\nbuilding        *            fill    #d3b683\nbuilding        *            outline #a2653e  0.3\ntransportation  path         stroke  #cccccc  0.2     17.5\ntransportation  track        stroke  #ba9e88  0.5     17\ntransportation  service      stroke  #c5c9c7  0.5     17\ntransportation  minor        stroke  #a8a495  1       16\ntransportation  rail         stroke  #7d7f7c  0.5\ntransportation  tertiary     stroke  #929591  1.4     16\ntransportation  secondary    stroke  #efb435  1.8     16\ntransportation  primary      stroke  #fdaa48  2.2     16\ntransportation  trunk        stroke  #f0833a  2.6     16\ntransportation  motorway     stroke  #c14a09  3       16\nboundary        4            stroke  #a66fb5  1.5\nboundary        2            stroke  #751973  3\n", "lines"), "map", R.blk((v___2_56 = v___0) => {
-        return R.newHash(R.zipOp("=>", R.mkList(["layer", "class", "paint", "color", "width", "roomy"]), R.mc(v___2_56, "words")));
+        let a_rules = R.newArray(R.mc(R.mc("landcover       wood         fill    #9be5aa\nlandcover       grass        fill    #cffdbc\nlandcover       wetland      fill    #c3fbf4\nlandcover       sand         fill    #fbeeac\nlandcover       ice          fill    #d7fffe\npark            *            fill    #bcecac\nlanduse         cemetery     fill    #b7e1a1\nlanduse         hospital     fill    #ffcfdc\nlanduse         school       fill    #e6daa6\nlanduse         industrial   fill    #d8dcd6\nwater           *            fill    #0485d1\nwaterway        *            stroke  #7bc8f6  1.5     0.5\naeroway         *            fill    #c5c9c7\naeroway         runway       stroke  #acc2d9  8       0.5\naeroway         taxiway      stroke  #acc2d9  2       0.5\nbuilding        *            fill    #d3b683\nbuilding        *            outline #a2653e  0.3     0.5\ntransportation  path         stroke  #cccccc  0.2     0.5    17.5\ntransportation  track        stroke  #ba9e88  0.5     0.5    17\ntransportation  service      stroke  #c5c9c7  0.5     0.5    17\ntransportation  minor        stroke  #a8a495  1       0.5    16\ntransportation  rail         stroke  #7d7f7c  0.5     0.5\ntransportation  tertiary     stroke  #929591  1.4     0.5    16\ntransportation  secondary    stroke  #efb435  1.8     0.5    16\ntransportation  primary      stroke  #fdaa48  2.2     0.5    16\ntransportation  trunk        stroke  #f0833a  2.6     0.5    16\ntransportation  motorway     stroke  #c14a09  3       0.5    16\nboundary        4            stroke  #a66fb5  1.5     0.5\nboundary        2            stroke  #751973  4       2.5\n", "lines"), "map", R.blk((v___2_56 = v___0) => {
+        return R.newHash(R.zipOp("=>", R.mkList(["layer", "class", "paint", "color", "width", "least", "roomy"]), R.mc(v___2_56, "words")));
     }, 1, 1)));
         {
             L58: for (let v___2_57 of R.iterTopic(a_rules)) {
@@ -1003,22 +1001,24 @@ R.main(async () => {
             return R.mc(self.a_gl, "blendFunc", R.item(R.hget(self.a_gl, "ONE")), R.item(R.hget(self.a_gl, "ONE_MINUS_SRC_ALPHA")));
         }
         function m_Canvas___21line_2dwidth(self, ..._args) {
-            let _t1, _t2;
+            let _t1, _t2, _t3;
             let v___2_98 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Canvas___21line_2dwidth, [self, ..._args], 1, "1", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 1) R.tooFew("Canvas.!line-width", 1, _pos.length);
             let h_rule = _pos[0];
-            let v_width = R.numify(R.hget(h_rule, "width"));
-            if (R.truthy((_t2 = (R.truthy(_t1 = R.gt(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM)) ? R.hget(h_rule, "roomy") : _t1)))) {
-                const v_roomy = _t2;
+            let v_width;
+            let v_least;
+            (_t1 = R.arr(R.list(R.numify(R.hget(h_rule, "width")), R.numify(R.hget(h_rule, "least")))), v_width = _t1[0] ?? R.Any, v_least = _t1[1] ?? R.Any, R.mkList(_t1));
+            if (R.truthy((_t3 = (R.truthy(_t2 = R.gt(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM)) ? R.hget(h_rule, "roomy") : _t2)))) {
+                const v_roomy = _t3;
                 if (R.truthy(R.ge(R.mc(self.a_view, "zoom"), v_roomy))) {
                     return R.mul(q_m5_1, R.pow(_lit7, R.sub(R.mc(self.a_view, "zoom"), v_roomy)));
                 }
-                return R.OPS["max"](_lit8, R.mul(v_width, R.pow(R.div(q_m5_1, v_width), R.div(R.sub(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM), R.sub(v_roomy, v_TILE_2dZOOM)))));
+                return R.OPS["max"](v_least, R.mul(v_width, R.pow(R.div(q_m5_1, v_width), R.div(R.sub(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM), R.sub(v_roomy, v_TILE_2dZOOM)))));
             }
             let v_beyond = R.OPS["max"](0, R.sub(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM));
-            return R.OPS["max"](_lit9, R.mul(R.mul(v_width, R.pow(_lit10, R.sub(R.sub(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM), v_beyond))), R.pow(_lit11, v_beyond)));
+            return R.OPS["max"](v_least, R.mul(R.mul(v_width, R.pow(_lit8, R.sub(R.sub(R.mc(self.a_view, "zoom"), v_TILE_2dZOOM), v_beyond))), R.pow(_lit9, v_beyond)));
         }
         function m_Canvas__paint(self, ..._args) {
             let _t1, _t2;
@@ -1495,7 +1495,7 @@ R.main(async () => {
                 R.sink(R.mc(self, "!coast", R.item(v_elapsed)));
             }
             let v_to = R.add(R.mc(self.a_view, "zoom"), R.mul(R.sub(R.mc(self.a_view, "target"), R.mc(self.a_view, "zoom")), R.sub(1, R.exp(R.div(R.neg(v_elapsed), 80)))));
-            if (R.truthy(R.lt(R.abs(R.sub(R.mc(self.a_view, "target"), v_to)), _lit12))) {
+            if (R.truthy(R.lt(R.abs(R.sub(R.mc(self.a_view, "target"), v_to)), _lit10))) {
                 (v_to = R.mc(self.a_view, "target"));
             }
             R.sink(R.mc(self.a_view, "center", ...R.spreadArgs(R.mc(self.a_view, "center-at", R.item(v_to)))));
@@ -1509,7 +1509,7 @@ R.main(async () => {
             if (v_elapsed === R.Mu) R.notAny("$elapsed");
             v_elapsed = R.item(v_elapsed);
             const v_FADE = 325;
-            const v_SLOW = _lit13;
+            const v_SLOW = _lit11;
             let v_left = R.exp(R.div(R.neg(v_elapsed), v_FADE));
             R.sink(R.mc(self, "pan", ...R.spreadArgs(R.hyperOp("*", R.mc(self.a_view, "slide"), R.mul(v_FADE, R.sub(1, v_left)), false, true))));
             (R.mcSet(self.a_view, "slide", R.arrayLit([R.hyperOp("*", R.mc(self.a_view, "slide"), v_left, false, true)], true)));
@@ -1530,8 +1530,8 @@ R.main(async () => {
             v_z = R.item(v_z);
             v_lat = R.item(v_lat);
             v_lon = R.item(v_lon);
-            const v_CURVE = _lit14;
-            const v_SPEED = _lit15;
+            const v_CURVE = _lit12;
+            const v_SPEED = _lit13;
             R.sink(R.mc(self.a_view, "halt"));
             let v_x0;
             let v_y0;
@@ -1603,7 +1603,7 @@ R.main(async () => {
             return R.pair(R.mc(v___4_156, "key"), v___4_156);
         }, 1, 1)));
         }, 1, 1)));
-            (R.mcSet(self.a_view, "flight", R.construct(c_Flight, R.named([["path", v_path], ["stops", a_stops], ["tiles", h_coming], ["duration", (u_clamp(R.div(v_length, v_SPEED), _lit16, 5))]]))));
+            (R.mcSet(self.a_view, "flight", R.construct(c_Flight, R.named([["path", v_path], ["stops", a_stops], ["tiles", h_coming], ["duration", (u_clamp(R.div(v_length, v_SPEED), _lit14, 5))]]))));
             return R.mc(self.a_view, "redraw");
         }
         function m_Movement___21plan_2dstops(self, v_path) {
@@ -2306,7 +2306,7 @@ R.main(async () => {
         }
         function m_Route__per(self) {
             let v___2_233 = R.Any;
-            return (R.truthy(R.seq(self.a_unit, "mi")) ? _lit17 : 1000);
+            return (R.truthy(R.seq(self.a_unit, "mi")) ? _lit15 : 1000);
         }
         function m_Route__meters(self, v_n) {
             let v___2_234 = R.Any;
@@ -2349,7 +2349,7 @@ R.main(async () => {
             let a_points = R.newArray(R.mc(a_numbers, "map", (v_down, v_across) => {
             v_down = R.item(v_down);
             v_across = R.item(v_across);
-            return R.arrayLit([R.div((v_lon = R.add(v_lon, v_across)), _lit18), R.div((v_lat = R.add(v_lat, v_down)), _lit19)], false);
+            return R.arrayLit([R.div((v_lon = R.add(v_lon, v_across)), _lit16), R.div((v_lat = R.add(v_lat, v_down)), _lit17)], false);
         }));
             return a_points;
         }
@@ -2400,7 +2400,7 @@ R.main(async () => {
             let v_was = (_pos.length > 2 ? _pos[2] : R.Nil);
             if (v_was === R.Mu) R.notAny("$was");
             v_was = R.item(v_was);
-            const v_JUMP = _lit20;
+            const v_JUMP = _lit18;
             let v_least;
             let v_at;
             let v_away;
@@ -2443,7 +2443,7 @@ R.main(async () => {
             v_near = R.item(v_near);
             v_last = R.item(v_last);
             let v_next = (R.defined(_t1 = R.mc(self.a_starts, "first", R.wc(((_w1) => R.gt(_w1, v_at)), 1), R.named([["k", true]]))) ? _t1 : R.sub(R.mc(self.a_starts, "elems"), 1));
-            let v_reach = R.mul(v_near, (R.truthy(R.le(v_next, v_last)) ? _lit21 : 1));
+            let v_reach = R.mul(v_near, (R.truthy(R.le(v_next, v_last)) ? _lit19 : 1));
             return R.list(R.item(v_next), (R.truthy(R.le(R.sub(R.aget(self.a_starts, v_next), v_at), v_reach)) ? v_next : R.OPS["max"](0, R.sub(v_next, 1))));
         }
         function m_Route__distance(self, v_length) {
@@ -2452,7 +2452,7 @@ R.main(async () => {
             if (arguments.length !== 2) R.arityError("Route.distance", 1, arguments.length - 1);
             if (v_length === R.Mu) R.notAny("$length");
             v_length = R.item(v_length);
-            if (R.truthy(R.ge(v_length, _lit22))) {
+            if (R.truthy(R.ge(v_length, _lit20))) {
                 return R.sprintf(("%.1f " + R.str(self.a_unit)), v_length);
             }
             return (R.truthy(R.seq(self.a_unit, "mi")) ? ("" + R.str(R.mul(R.mc(R.mul(v_length, 528), "round"), 10)) + " ft") : ("" + R.str(R.mul(R.mc(R.mul(v_length, 100), "round"), 10)) + " m"));
@@ -2867,7 +2867,7 @@ R.main(async () => {
         }, 1, 1)));
                 (_t3 = R.arr((u_world_2dxy(R.item(R.aget(a_box, 1)), R.item(R.aget(a_box, 2))))), v_left = _t3[0] ?? R.Any, v_top = _t3[1] ?? R.Any, R.mkList(_t3));
                 (_t4 = R.arr((u_world_2dxy(R.item(R.aget(a_box, 0)), R.item(R.aget(a_box, 3))))), v_right = _t4[0] ?? R.Any, v_bottom = _t4[1] ?? R.Any, R.mkList(_t4));
-                return R.mc(self.a_movement, "fly-to", R.sub(R.mc(self.a_view, "zoom-to-fit", ...R.spreadArgs(a_box)), _lit23), ...R.spreadArgs((u_lat_2dlon(R.div(R.add(v_left, v_right), 2), R.div(R.add(v_top, v_bottom), 2)))));
+                return R.mc(self.a_movement, "fly-to", R.sub(R.mc(self.a_view, "zoom-to-fit", ...R.spreadArgs(a_box)), _lit21), ...R.spreadArgs((u_lat_2dlon(R.div(R.add(v_left, v_right), 2), R.div(R.add(v_top, v_bottom), 2)))));
             } catch (_e) {
                 if (R.isControl(_e)) throw _e;
                 v__bang = R.exc(_e);
@@ -3315,7 +3315,7 @@ R.main(async () => {
             if (arguments.length !== 2) R.arityError("Fingers.!flick", 1, arguments.length - 1);
             if (v_now === R.Mu) R.notAny("$now");
             v_now = R.item(v_now);
-            const v_GENTLE = _lit24;
+            const v_GENTLE = _lit22;
             const v_FAST = 4;
             let a_recent = R.newArray(R.mc(self, "!recent-trail", v_now));
             R.assignArray(self.a_trail, R.list());
