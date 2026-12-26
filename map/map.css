@@ -15,6 +15,12 @@ button, input { color: #000000; }
 .label { position: absolute; white-space: nowrap;
          color: #000000; -webkit-text-stroke: 4px #ffffff; paint-order: stroke fill; }
 .label.inside { -webkit-text-stroke: 0; } /* the street is behind it */
+/* a name along a street that bends: the middle of the name is at the top left of the element */
+.curved { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.curved path { fill: none; }
+.curved text { fill: #000000; text-anchor: middle; dominant-baseline: central; }
+.curved .around { stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+.curved.inside .around { display: none; }
 /* a point of interest: a dot right on it, which is the middle of the element, and the name below */
 .poi { line-height: 14px; padding-top: 24px; pointer-events: auto; cursor: pointer; }
 /* like a link; a finger does not hover, and would leave it blue after a tap */

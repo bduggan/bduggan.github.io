@@ -9,12 +9,10 @@ R.main(async () => {
     const _lit5 = R.mkRat(7n, 10n);
     const _lit6 = R.mkRat(3n, 10n);
     const _lit7 = R.mkRat(6n, 10n);
-    const _lit8 = R.mkRat(5n, 10n);
+    const _lit8 = R.mkRat(3n, 10n);
     const _lit9 = R.mkRat(5n, 10n);
-    const _lit10 = R.mkRat(3n, 10n);
-    const _lit11 = R.mkRat(5n, 10n);
-    const _lit12 = R.mkRat(95n, 100n);
-    const _lit13 = R.mkRat(7n, 10n);
+    const _lit10 = R.mkRat(499n, 1000n);
+    const _lit11 = R.mkRat(7n, 10n);
     let v___0 = R.Any;
     const __m1 = (() => {
         let v___0 = R.Any;
@@ -56,13 +54,9 @@ R.main(async () => {
             (self.a_pos = R.add(self.a_pos, v_n));
             return R.construct(c_Pbf, R.named([["bytes", self.a_bytes], ["pos", v_start], ["end", self.a_pos]]));
         }
-        function m_Pbf__each_2dfield(self, ..._args) {
+        function m_Pbf__fields(self) {
             let v___2_6 = R.Any;
-            if (R.anyJunction(_args)) { const _at = R.autothread(m_Pbf__each_2dfield, [self, ..._args], 1, "1", null); if (_at !== undefined) return _at; }
-            const [_pos, _named] = R.splitArgs(_args);
-            if (_pos.length < 1) R.tooFew("Pbf.each-field", 1, _pos.length);
-            if (_pos.length > 1) R.tooMany("Pbf.each-field", 1, _pos.length);
-            let c_f = _pos[0];
+            return R.gather(function* () {
             L7: while (R.truthy(R.lt(self.a_pos, self.a_end))) {
                 {
                     let v_key = R.mc(self, "varint");
@@ -95,10 +89,10 @@ R.main(async () => {
                 }
             }
         })();
-                    R.sink(R.callCode(c_f, R.shr(v_key, 3), R.item(v_value)));
+                    R.sink((yield R.list(R.shr(v_key, 3), R.item(v_value))));
                 }
             }
-            return R.Nil;
+        });
         }
         function m_Pbf__text(self) {
             let v___2_11 = R.Any;
@@ -110,7 +104,7 @@ R.main(async () => {
     } }, { name: "end", sigil: "$", pub: true, rw: false, required: false, built: false, def: (self) => {
         let v___2_13 = R.Any;
         return R.mc(self.a_bytes, "elems");
-    } }], methods: { "varint": m_Pbf__varint, "varints": m_Pbf__varints, "take-bytes": m_Pbf__take_2dbytes, "each-field": m_Pbf__each_2dfield, "text": m_Pbf__text } });
+    } }], methods: { "varint": m_Pbf__varint, "varints": m_Pbf__varints, "take-bytes": m_Pbf__take_2dbytes, "fields": m_Pbf__fields, "text": m_Pbf__text } });
         let v_utf8 = R.mc(R.mc(R.JS, "TextDecoder"), "new");
         function u_decode_2dutf8_5f_5fM1(..._args) {
             let v___2_14 = R.Any;
@@ -542,9 +536,91 @@ R.main(async () => {
                 }
             }
         }
+        function u_lengths_2dalong(..._args) {
+            let v___2_57 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_lengths_2dalong, [..._args], 0, "1", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 1) R.tooFew("lengths-along", 1, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            let a_at = R.newArray(R.list(0));
+            {
+                L59: for (let v___3_58 of R.rangeIter(1, a_line, false, true)) {
+                    {
+                        R.sink(R.mc(a_at, "push", R.add(R.aget(a_at, R.sub(v___3_58, 1)), (u_speed(R.hyperOp("-", R.aget(a_line, v___3_58), R.aget(a_line, R.sub(v___3_58, 1)), false, false))))));
+                    }
+                }
+            }
+            return a_at;
+        }
+        function u_point_2dalong(..._args) {
+            let _t1, _t2, _t3;
+            let v___2_60 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_point_2dalong, [..._args], 0, "111", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 3) R.tooFew("point-along", 3, _pos.length);
+            if (_pos.length > 3) R.tooMany("point-along", 3, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            let a_at = R.bindArray(_pos[1]);
+            let v_along = _pos[2];
+            if (v_along === R.Mu) R.notAny("$along");
+            v_along = R.item(v_along);
+            let v_i = 1;
+            L61: while (R.truthy((R.truthy(_t1 = R.lt(v_i, R.mc(a_line, "end"))) ? R.lt(R.aget(a_at, v_i), v_along) : _t1))) {
+                {
+                    (_t2 = v_i, v_i = R.inc(_t2), (R.defined(_t2) ? _t2 : 0));
+                }
+            }
+            let v_a;
+            let v_b;
+            (_t3 = R.arr(R.list(R.item(R.aget(a_line, R.sub(v_i, 1))), R.item(R.aget(a_line, v_i)))), v_a = _t3[0] ?? R.Any, v_b = _t3[1] ?? R.Any, R.mkList(_t3));
+            let v_step = R.sub(R.aget(a_at, v_i), R.aget(a_at, R.sub(v_i, 1)));
+            let v_part = (R.truthy(R.boolOf(v_step, v___2_60)) ? R.div(R.sub(v_along, R.aget(a_at, R.sub(v_i, 1))), v_step) : 0);
+            return R.hyperOp("+", v_a, R.hyperOp("*", R.hyperOp("-", v_b, v_a, false, false), v_part, false, true), false, false);
+        }
+        function u_middle_2dof(..._args) {
+            let v___2_62 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_middle_2dof, [..._args], 0, "111", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 3) R.tooFew("middle-of", 3, _pos.length);
+            if (_pos.length > 3) R.tooMany("middle-of", 3, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            let v_width = _pos[1];
+            if (v_width === R.Mu) R.notAny("$width");
+            v_width = R.item(v_width);
+            let v_parts = _pos[2];
+            if (v_parts === R.Mu) R.notAny("$parts");
+            v_parts = R.item(v_parts);
+            let a_at = R.newArray((u_lengths_2dalong(a_line)));
+            let v_start = R.div(R.sub(R.mc(a_at, "tail"), v_width), 2);
+            return R.mc(R.mc(R.range(0, v_parts), "map", R.blk((v___3_63 = v___2_62) => {
+            return (u_point_2dalong(a_line, a_at, R.add(v_start, R.div(R.mul(v_width, v___3_63), v_parts))));
+        }, 1, 1)), "Array");
+        }
+        function u_parts_2dof(v_text) {
+            let v___2_64 = R.Any;
+            if (v_text instanceof R.RJunction) { const _at = R.autothread(u_parts_2dof, [v_text], 0, "1", null); if (_at !== undefined) return _at; }
+            if (arguments.length !== 1) R.arityError("parts-of", 1, arguments.length);
+            if (v_text === R.Mu) R.notAny("$text");
+            v_text = R.item(v_text);
+            return R.OPS["max"](2, R.mc(R.div(R.mc(v_text, "chars"), 2), "ceiling"));
+        }
+        function u_smooth(..._args) {
+            let v___2_65 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_smooth, [..._args], 0, "1", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 1) R.tooFew("smooth", 1, _pos.length);
+            let a_points = R.bindArray(_pos[0]);
+            let a_halfway = R.newArray(R.mc(R.range(1, a_points, false, true), "map", R.blk((v___3_66 = v___2_65) => {
+            return R.hyperOp("/", R.hyperOp("+", R.aget(a_points, R.sub(v___3_66, 1)), R.aget(a_points, v___3_66), false, false), 2, false, true);
+        }, 1, 1)));
+            let a_turns = R.newArray(R.mc(R.range(1, a_halfway, false, true), "map", R.blk((v___3_67 = v___2_65) => {
+            return ("Q" + R.str(R.mc(R.aget(a_points, v___3_67), "join", " ")) + " " + R.str(R.mc(R.aget(a_halfway, v___3_67), "join", " ")));
+        }, 1, 1)));
+            return ("M" + R.str(R.mc(R.aget(a_points, 0), "join", " ")) + "L" + R.str(R.mc(R.aget(a_halfway, 0), "join", " ")) + R.str(R.mc(a_turns, "join")) + "L" + R.str(R.mc(R.mc(a_points, "tail"), "join", " ")));
+        }
         function u_trace(v_line, v_x0, v_y0, v_scale) {
             let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8;
-            let v___2_57 = R.Any;
+            let v___2_68 = R.Any;
             if (v_line instanceof R.RJunction || v_x0 instanceof R.RJunction || v_y0 instanceof R.RJunction || v_scale instanceof R.RJunction) { const _at = R.autothread(u_trace, [v_line, v_x0, v_y0, v_scale], 0, "1111", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 4) R.arityError("trace", 4, arguments.length);
             if (v_line === R.Mu) R.notAny("$line");
@@ -563,7 +639,7 @@ R.main(async () => {
             R.list(R.item(v_lap), R.item(v_last_2dx), R.item(v_last_2dy));
             let a_path = R.mkArray([]);
             {
-                L58: for (let [v_i, v_point] of R.iterN(R.mc(R.mc(v_line, "list"), "kv"), 2)) {
+                L69: for (let [v_i, v_point] of R.iterN(R.mc(R.mc(v_line, "list"), "kv"), 2)) {
                     v_i = R.item(v_i);
                     v_point = R.item(v_point);
                     {
@@ -574,7 +650,7 @@ R.main(async () => {
                         (v_x = R.mul(R.sub(R.add(v_x, v_lap), v_x0), v_scale));
                         (v_y = R.mul(R.sub(v_y, v_y0), v_scale));
                         if (R.truthy((R.truthy(_t3 = (R.truthy(_t4 = (_t5 = 0, _t6 = v_i, R.truthy(R.lt(_t5, _t6)) && (_t7 = v_end, R.truthy(R.lt(_t6, _t7))))) ? R.lt(R.abs(R.sub(v_x, v_last_2dx)), v_DETAIL) : _t4)) ? R.lt(R.abs(R.sub(v_y, v_last_2dy)), v_DETAIL) : _t3))) {
-                            continue L58;
+                            continue L69;
                         }
                         R.sink(R.mc(a_path, "push", ("" + R.str(v_x) + " " + R.str(v_y))));
                         (_t8 = R.arr(R.list(R.item(v_x), R.item(v_y))), v_last_2dx = _t8[0] ?? R.Any, v_last_2dy = _t8[1] ?? R.Any, R.mkList(_t8));
@@ -583,7 +659,7 @@ R.main(async () => {
             }
             return R.concat("M", R.mc(a_path, "join", "L"));
         }
-        return { "u_clamp": u_clamp, "u_speed": u_speed, "u_arsinh": u_arsinh, "u_world_2dxy": u_world_2dxy, "u_lat_2dlon": u_lat_2dlon, "u_read_2dlat_2dlon": u_read_2dlat_2dlon, "u_show_2dlat_2dlon": u_show_2dlat_2dlon, "u_meters": u_meters, "u_lines_2dof": u_lines_2dof, "u_trace": u_trace, "v_SIZE": v_SIZE, "v_TILE_2dZOOM": v_TILE_2dZOOM, "v_MAX_2dZOOM": v_MAX_2dZOOM };
+        return { "u_clamp": u_clamp, "u_speed": u_speed, "u_arsinh": u_arsinh, "u_world_2dxy": u_world_2dxy, "u_lat_2dlon": u_lat_2dlon, "u_read_2dlat_2dlon": u_read_2dlat_2dlon, "u_show_2dlat_2dlon": u_show_2dlat_2dlon, "u_meters": u_meters, "u_lines_2dof": u_lines_2dof, "u_lengths_2dalong": u_lengths_2dalong, "u_point_2dalong": u_point_2dalong, "u_middle_2dof": u_middle_2dof, "u_parts_2dof": u_parts_2dof, "u_smooth": u_smooth, "u_trace": u_trace, "v_SIZE": v_SIZE, "v_TILE_2dZOOM": v_TILE_2dZOOM, "v_MAX_2dZOOM": v_MAX_2dZOOM };
     })();
     const u_clamp = __m4["u_clamp"];
     const u_speed = __m4["u_speed"];
@@ -594,6 +670,11 @@ R.main(async () => {
     const u_show_2dlat_2dlon = __m4["u_show_2dlat_2dlon"];
     const u_meters = __m4["u_meters"];
     const u_lines_2dof = __m4["u_lines_2dof"];
+    const u_lengths_2dalong = __m4["u_lengths_2dalong"];
+    const u_point_2dalong = __m4["u_point_2dalong"];
+    const u_middle_2dof = __m4["u_middle_2dof"];
+    const u_parts_2dof = __m4["u_parts_2dof"];
+    const u_smooth = __m4["u_smooth"];
     const u_trace = __m4["u_trace"];
     const q_m4_1 = __m4["v_SIZE"];
     const q_m4_2 = __m4["v_TILE_2dZOOM"];
@@ -602,11 +683,11 @@ R.main(async () => {
         let v___0 = R.Any;
         const v_ROOM = 16;
         function m_Rules__table(self) {
-            let v___2_59 = R.Any;
+            let v___2_70 = R.Any;
             return a_rules;
         }
         function m_Rules__poi(self, v_class) {
-            let v___2_60 = R.Any;
+            let v___2_71 = R.Any;
             if (v_class instanceof R.RJunction) { const _at = R.autothread(m_Rules__poi, [self, v_class], 1, "1", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 2) R.arityError("Rules.poi", 1, arguments.length - 1);
             if (v_class === R.Mu) R.notAny("$class");
@@ -614,37 +695,37 @@ R.main(async () => {
             return R.hget(h_pois, v_class);
         }
         function m_Rules__roomy(self, v_class) {
-            let v___2_61 = R.Any;
+            let v___2_72 = R.Any;
             if (v_class instanceof R.RJunction) { const _at = R.autothread(m_Rules__roomy, [self, v_class], 1, "1", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 2) R.arityError("Rules.roomy", 1, arguments.length - 1);
             if (v_class === R.Mu) R.notAny("$class");
             v_class = R.item(v_class);
-            return R.numify(R.hget(R.mc(a_rules, "first", R.blk((v___3_62 = v___2_61) => {
+            return R.numify(R.hget(R.mc(a_rules, "first", R.blk((v___3_73 = v___2_72) => {
             let _t1;
-            return (R.truthy(_t1 = R.seq(R.hget(v___3_62, "layer"), "transportation")) ? R.seq(R.hget(v___3_62, "class"), v_class) : _t1);
+            return (R.truthy(_t1 = R.seq(R.hget(v___3_73, "layer"), "transportation")) ? R.seq(R.hget(v___3_73, "class"), v_class) : _t1);
         }, 1, 1)), "roomy"));
         }
         const c_Rules = R.defClass("Rules", { parents: [], roles: [], isRole: false, attrs: [], methods: { "table": m_Rules__table, "poi": m_Rules__poi, "roomy": m_Rules__roomy } });
-        let a_rules = R.newArray(R.mc(R.mc("landcover       wood         fill    #9be5aa\nlandcover       grass        fill    #cffdbc\nlandcover       wetland      fill    #c3fbf4\nlandcover       sand         fill    #fbeeac\nlandcover       ice          fill    #d7fffe\npark            *            fill    #bcecac\nlanduse         cemetery     fill    #b7e1a1\nlanduse         hospital     fill    #ffcfdc\nlanduse         school       fill    #e6daa6\nlanduse         industrial   fill    #d8dcd6\nwater           *            fill    #0485d1\nwaterway        *            stroke  #7bc8f6  1.5     0.5\naeroway         *            fill    #c5c9c7\naeroway         runway       stroke  #acc2d9  8       0.5\naeroway         taxiway      stroke  #acc2d9  2       0.5\nbuilding        *            fill    #d3b683\nbuilding        *            outline #a2653e  0.3     0.5\ntransportation  path         stroke  #cccccc  0.2     0.5    17.5\ntransportation  track        stroke  #ba9e88  0.5     0.5    17\ntransportation  service      stroke  #c5c9c7  0.5     0.5    17\ntransportation  minor        stroke  #a8a495  1       0.5    16\ntransportation  rail         stroke  #7d7f7c  0.5     0.5\ntransportation  tertiary     stroke  #929591  1.4     0.5    16\ntransportation  secondary    stroke  #efb435  1.8     0.5    16\ntransportation  primary      stroke  #fdaa48  2.2     0.5    16\ntransportation  trunk        stroke  #f0833a  2.6     0.5    16\ntransportation  motorway     stroke  #c14a09  3       0.5    16\nboundary        4            stroke  #a66fb5  1.5     0.5\nboundary        2            stroke  #751973  4       2.5\n", "lines"), "map", R.blk((v___2_63 = v___0) => {
-        return R.newHash(R.zipOp("=>", R.mkList(["layer", "class", "paint", "color", "width", "least", "roomy"]), R.mc(v___2_63, "words")));
+        let a_rules = R.newArray(R.mc(R.mc("landcover       wood         fill    #9be5aa\nlandcover       grass        fill    #cffdbc\nlandcover       wetland      fill    #c3fbf4\nlandcover       sand         fill    #fbeeac\nlandcover       ice          fill    #d7fffe\npark            *            fill    #bcecac\nlanduse         cemetery     fill    #b7e1a1\nlanduse         hospital     fill    #ffcfdc\nlanduse         school       fill    #e6daa6\nlanduse         industrial   fill    #d8dcd6\nwater           *            fill    #0485d1\nwaterway        *            stroke  #7bc8f6  1.5     0.5\naeroway         *            fill    #c5c9c7\naeroway         runway       stroke  #acc2d9  8       0.5\naeroway         taxiway      stroke  #acc2d9  2       0.5\nbuilding        *            fill    #d3b683\nbuilding        *            outline #a2653e  0.3     0.5\ntransportation  path         stroke  #cccccc  0.2     0.5    17.5\ntransportation  track        stroke  #ba9e88  0.5     0.5    17\ntransportation  service      stroke  #c5c9c7  0.5     0.5    17\ntransportation  minor        stroke  #a8a495  1       0.5    16\ntransportation  rail         stroke  #7d7f7c  0.5     0.5\ntransportation  tertiary     stroke  #929591  1.4     0.5    16\ntransportation  secondary    stroke  #efb435  1.8     0.5    16\ntransportation  primary      stroke  #fdaa48  2.2     0.5    16\ntransportation  trunk        stroke  #f0833a  2.6     0.5    16\ntransportation  motorway     stroke  #c14a09  3       0.5    16\nboundary        4            stroke  #a66fb5  1.5     0.5\nboundary        2            stroke  #751973  4       2.5\n", "lines"), "map", R.blk((v___2_74 = v___0) => {
+        return R.newHash(R.zipOp("=>", R.mkList(["layer", "class", "paint", "color", "width", "least", "roomy"]), R.mc(v___2_74, "words")));
     }, 1, 1)));
         {
-            L65: for (let v___2_64 of R.iterTopic(a_rules)) {
+            L76: for (let v___2_75 of R.iterTopic(a_rules)) {
                 {
-                    R.hset(v___2_64, "rgb", R.mc(R.mc(R.mc(R.mc(R.hget(v___2_64, "color"), "substr", 1), "comb", 2), "map", R.blk((v___3_66 = v___2_64) => {
-        return R.mc(R.div(R.__radix(16, v___3_66), 255), "Num");
+                    R.hset(v___2_75, "rgb", R.mc(R.mc(R.mc(R.mc(R.hget(v___2_75, "color"), "substr", 1), "comb", 2), "map", R.blk((v___3_77 = v___2_75) => {
+        return R.mc(R.div(R.__radix(16, v___3_77), 255), "Num");
     }, 1, 1)), "Array"));
                 }
             }
         }
-        let h_pois = R.newHash(R.mc(R.mc("15  transit  railway ferry_terminal\n15  nature   park zoo\n15  sight    museum attraction castle stadium\n15  civic    college\n16  sight    monument theatre cinema\n16  health   hospital\n16  civic    school library town_hall place_of_worship\n17  sight    art_gallery music\n17  nature   garden playground golf dog_park campsite\n17  civic    police fire_station post\n17  health   pharmacy\n17  food     restaurant fast_food cafe bar beer bakery ice_cream\n17  shop     lodging grocery fuel\n18  transit  bus\n18  health   doctors dentist veterinary\n18  shop     shop clothing_store alcohol_shop butcher bank hairdresser laundry\n", "lines"), "map", R.blk((v___2_67 = v___0) => {
+        let h_pois = R.newHash(R.mc(R.mc("15  transit  railway ferry_terminal\n15  nature   park zoo\n15  sight    museum attraction castle stadium\n15  civic    college\n16  sight    monument theatre cinema\n16  health   hospital\n16  civic    school library town_hall place_of_worship\n17  sight    art_gallery music\n17  nature   garden playground golf dog_park campsite\n17  civic    police fire_station post\n17  health   pharmacy\n17  food     restaurant fast_food cafe bar beer bakery ice_cream\n17  shop     lodging grocery fuel\n18  transit  bus\n18  health   doctors dentist veterinary\n18  shop     shop clothing_store alcohol_shop butcher bank hairdresser laundry\n", "lines"), "map", R.blk((v___2_78 = v___0) => {
         let _t1;
         let v_zoom;
         let v_kind;
         let a_classes;
-        (_t1 = R.arr(R.mc(v___2_67, "words")), v_zoom = _t1[0] ?? R.Any, v_kind = _t1[1] ?? R.Any, a_classes = R.mkArray(_t1.slice(2)), R.mkList(_t1));
-        return R.slip(R.mc(a_classes, "map", R.blk((v___3_68 = v___2_67) => {
-        return R.pair(v___3_68, R.newHash(R.list(R.pair("zoom", v_zoom), R.pair("kind", v_kind))));
+        (_t1 = R.arr(R.mc(v___2_78, "words")), v_zoom = _t1[0] ?? R.Any, v_kind = _t1[1] ?? R.Any, a_classes = R.mkArray(_t1.slice(2)), R.mkList(_t1));
+        return R.slip(R.mc(a_classes, "map", R.blk((v___3_79 = v___2_78) => {
+        return R.pair(v___3_79, R.newHash(R.list(R.pair("zoom", v_zoom), R.pair("kind", v_kind))));
     }, 1, 1)));
     }, 1, 1)));
         return { "c_Rules": c_Rules, "v_ROOM": v_ROOM };
@@ -655,7 +736,7 @@ R.main(async () => {
         let v___0 = R.Any;
         function m_Labels__has_2droom(self, v_class, v_level) {
             let _t1;
-            let v___2_69 = R.Any;
+            let v___2_80 = R.Any;
             if (v_class instanceof R.RJunction || v_level instanceof R.RJunction) { const _at = R.autothread(m_Labels__has_2droom, [self, v_class, v_level], 1, "11", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 3) R.arityError("Labels.has-room", 2, arguments.length - 1);
             if (v_class === R.Mu) R.notAny("$class");
@@ -666,7 +747,7 @@ R.main(async () => {
         }
         function m_Labels__fit_2dlabels(self, ..._args) {
             let _t1, _t2;
-            let v___2_70 = R.Any;
+            let v___2_81 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Labels__fit_2dlabels, [self, ..._args], 1, "1", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 1) R.tooFew("Labels.fit-labels", 1, _pos.length);
@@ -674,12 +755,12 @@ R.main(async () => {
             let a_taken;
             let a_fit;
             R.list(a_taken = R.mkArray([]), a_fit = R.mkArray([]));
-            let a_ours = R.newArray(R.mc(a_labels, "grep", R.blk((v___3_71 = v___2_70) => {
+            let a_ours = R.newArray(R.mc(a_labels, "grep", R.blk((v___3_82 = v___2_81) => {
             let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9;
-            return (R.truthy(_t1 = (R.truthy(_t2 = (R.truthy(_t3 = R.hget(v___3_71, "text")) ? R.hget(h_font_2dsize, R.hget(v___3_71, "class")) : _t3)) ? (_t4 = 0, _t5 = R.hget(v___3_71, "x"), R.truthy(R.le(_t4, _t5)) && (_t6 = 1, R.truthy(R.lt(_t5, _t6)))) : _t2)) ? (_t7 = 0, _t8 = R.hget(v___3_71, "y"), R.truthy(R.le(_t7, _t8)) && (_t9 = 1, R.truthy(R.lt(_t8, _t9)))) : _t1);
+            return (R.truthy(_t1 = (R.truthy(_t2 = (R.truthy(_t3 = R.hget(v___3_82, "text")) ? R.hget(h_font_2dsize, R.hget(v___3_82, "class")) : _t3)) ? (_t4 = 0, _t5 = R.hget(v___3_82, "x"), R.truthy(R.le(_t4, _t5)) && (_t6 = 1, R.truthy(R.lt(_t5, _t6)))) : _t2)) ? (_t7 = 0, _t8 = R.hget(v___3_82, "y"), R.truthy(R.le(_t7, _t8)) && (_t9 = 1, R.truthy(R.lt(_t8, _t9)))) : _t1);
         }, 1, 1)));
-            L73: for (const _args of R.iterN(R.mc(a_ours, "sort", R.blk((v___3_72 = v___2_70) => {
-            return R.add(R.mul(R.hget(h_priority, R.hget(v___3_72, "class")), 100), R.hget(v___3_72, "rank"));
+            L84: for (const _args of R.iterN(R.mc(a_ours, "sort", R.blk((v___3_83 = v___2_81) => {
+            return R.add(R.mul(R.hget(h_priority, R.hget(v___3_83, "class")), 100), R.hget(v___3_83, "rank"));
         }, 1, 1)), 1)) {
                 const [_pos, _named] = R.splitArgs(_args);
                 if (_pos.length < 1) R.tooFew("", 1, _pos.length);
@@ -692,11 +773,11 @@ R.main(async () => {
                     let v_w;
                     let v_h;
                     (_t2 = R.arr(R.list(R.add(R.mul(R.mul(R.mc(R.hget(h_label, "text"), "chars"), v_size), _lit4), 4), R.mul(v_size, _lit5))), v_w = _t2[0] ?? R.Any, v_h = _t2[1] ?? R.Any, R.mkList(_t2));
-                    if (R.truthy(R.mc(a_taken, "first", R.blk((v___3_74 = v___2_70) => {
+                    if (R.truthy(R.mc(a_taken, "first", R.blk((v___3_85 = v___2_81) => {
             let _t1;
-            return (R.truthy(_t1 = R.lt(R.abs(R.sub(R.aget(v___3_74, 0), v_x)), R.add(R.aget(v___3_74, 2), v_w))) ? R.lt(R.abs(R.sub(R.aget(v___3_74, 1), v_y)), R.add(R.aget(v___3_74, 3), v_h)) : _t1);
+            return (R.truthy(_t1 = R.lt(R.abs(R.sub(R.aget(v___3_85, 0), v_x)), R.add(R.aget(v___3_85, 2), v_w))) ? R.lt(R.abs(R.sub(R.aget(v___3_85, 1), v_y)), R.add(R.aget(v___3_85, 3), v_h)) : _t1);
         }, 1, 1)))) {
-                        continue L73;
+                        continue L84;
                     }
                     R.sink(R.mc(a_taken, "push", R.arrayLit([v_x, v_y, v_w, v_h], false)));
                     R.sink(R.mc(a_fit, "push", R.arrayLit([R.hget(h_label, "text"), v_size, R.hget(h_label, "x"), R.hget(h_label, "y"), 0], false)));
@@ -705,8 +786,8 @@ R.main(async () => {
             return a_fit;
         }
         function m_Labels__fit_2dstreets(self, ..._args) {
-            let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9, _t10, _t11, _t12, _t13, _t14, _t15, _t16, _t17, _t18, _t19;
-            let v___2_75 = R.Any;
+            let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9, _t10, _t11, _t12, _t13, _t14, _t15, _t16, _t17, _t18;
+            let v___2_86 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Labels__fit_2dstreets, [self, ..._args], 1, "1111", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 3) R.tooFew("Labels.fit-streets", 3, _pos.length);
@@ -716,58 +797,65 @@ R.main(async () => {
             if (v_level === R.Mu) R.notAny("$level");
             v_level = R.item(v_level);
             let a_pois = R.bindArray((_pos.length > 3 ? _pos[3] : R.arrayLit([], false)));
-            let a_sorted = R.newArray(R.mc(a_streets, "sort", R.blk((v___3_76 = v___2_75) => {
-            return R.hget(h_street_2dpriority, R.hget(v___3_76, "class"));
+            let a_sorted = R.newArray(R.mc(a_streets, "sort", R.blk((v___3_87 = v___2_86) => {
+            return R.hget(h_street_2dpriority, R.hget(v___3_87, "class"));
         }, 1, 1)));
             let a_fit = R.mkArray([]);
             let h_spots = R.mkHash();
-            let a_sorted_2dpois = R.newArray(R.mc(a_pois, "sort", R.blk((v___3_77 = v___2_75) => {
-            return R.add(R.mul(R.hget(v___3_77, "zoom"), 1000), R.hget(v___3_77, "rank"));
+            let a_sorted_2dpois = R.newArray(R.mc(a_pois, "sort", R.blk((v___3_88 = v___2_86) => {
+            return R.add(R.mul(R.hget(v___3_88, "zoom"), 1000), R.hget(v___3_88, "rank"));
         }, 1, 1)));
             let a_fit_2dpois = R.mkArray([]);
             let h_poi_2dspots = R.mkHash();
             let a_steps = R.mkArray([]);
             {
-                L78: for (let v_step of R.rangeIter(0, (R.truthy(R.numeq(v_level, v_TILE_2dZOOM)) ? v_STREET_2dSTEPS : 0), false, false)) {
+                L89: for (let v_step of R.rangeIter(0, (R.truthy(R.numeq(v_level, v_TILE_2dZOOM)) ? v_STREET_2dSTEPS : 0), false, false)) {
                     v_step = R.item(v_step);
                     {
                         let v_scale = R.mul(v_SMALLEST, R.pow(2, v_step));
+                        let v_times = (R.truthy(R.numeq(v_level, v_TILE_2dZOOM)) ? R.sub(v_STREET_2dSTEPS, v_step) : 0);
                         let h_taken = R.mkHash();
                         let a_added = R.mkArray([]);
-                        function u_cells(v_text, v_size, v_x, v_y, v_angle) {
-                            let _t1, _t2;
-                            let v___3_79 = R.Any;
-                            if (v_text instanceof R.RJunction || v_size instanceof R.RJunction || v_x instanceof R.RJunction || v_y instanceof R.RJunction || v_angle instanceof R.RJunction) { const _at = R.autothread(u_cells, [v_text, v_size, v_x, v_y, v_angle], 0, "11111", null); if (_at !== undefined) return _at; }
-                            if (arguments.length !== 5) R.arityError("cells", 5, arguments.length);
-                            if (v_text === R.Mu) R.notAny("$text");
-                            if (v_size === R.Mu) R.notAny("$size");
-                            if (v_x === R.Mu) R.notAny("$x");
-                            if (v_y === R.Mu) R.notAny("$y");
-                            if (v_angle === R.Mu) R.notAny("$angle");
-                            v_text = R.item(v_text);
-                            v_size = R.item(v_size);
-                            v_x = R.item(v_x);
-                            v_y = R.item(v_y);
-                            v_angle = R.item(v_angle);
+                        function u_cells(v_label) {
+                            let _t1, _t2, _t3;
+                            let v___3_90 = R.Any;
+                            if (v_label instanceof R.RJunction) { const _at = R.autothread(u_cells, [v_label], 0, "1", null); if (_at !== undefined) return _at; }
+                            if (arguments.length !== 1) R.arityError("cells", 1, arguments.length);
+                            if (v_label === R.Mu) R.notAny("$label");
+                            v_label = R.item(v_label);
+                            let v_text;
+                            let v_size;
+                            let v_x;
+                            let v_y;
+                            let v_angle;
+                            var _anon;
+                            let v_line;
+                            (_t1 = R.arr(R.slip(v_label)), v_text = _t1[0] ?? R.Any, v_size = _t1[1] ?? R.Any, v_x = _t1[2] ?? R.Any, v_y = _t1[3] ?? R.Any, v_angle = _t1[4] ?? R.Any, _anon = _t1[5] ?? R.Any, v_line = _t1[6] ?? R.Any, R.mkList(_t1));
                             let v_half = R.mc(R.div(R.mul(R.mul(R.mc(v_text, "chars"), v_size), _lit6), v_CELL), "ceiling");
+                            if (R.truthy(R.boolOf(v_line, v___3_90))) {
+                                let a_points = R.newArray((u_middle_2dof(R.item(v_line), R.div(R.mul(R.mul(2, v_half), v_CELL), v_scale), R.mul(2, v_half))));
+                                return R.mc(a_points, "map", R.blk((v___4_91 = v___3_90) => {
+                            return R.arrayLit([R.mc(R.div(R.mul(R.aget(v___4_91, 0), v_scale), v_CELL), "floor"), R.mc(R.div(R.mul(R.aget(v___4_91, 1), v_scale), v_CELL), "floor")], false);
+                        }, 1, 1));
+                            }
                             let v_dx;
                             let v_dy;
-                            (_t1 = R.arr(R.list(R.cos(R.div(R.mul(v_angle, Math.PI), 180)), R.sin(R.div(R.mul(v_angle, Math.PI), 180)))), v_dx = _t1[0] ?? R.Any, v_dy = _t1[1] ?? R.Any, R.mkList(_t1));
+                            (_t2 = R.arr(R.list(R.cos(R.div(R.mul(v_angle, Math.PI), 180)), R.sin(R.div(R.mul(v_angle, Math.PI), 180)))), v_dx = _t2[0] ?? R.Any, v_dy = _t2[1] ?? R.Any, R.mkList(_t2));
                             let v_cell_2dx;
                             let v_cell_2dy;
-                            (_t2 = R.arr(R.list(R.div(R.mul(v_x, v_scale), v_CELL), R.div(R.mul(v_y, v_scale), v_CELL))), v_cell_2dx = _t2[0] ?? R.Any, v_cell_2dy = _t2[1] ?? R.Any, R.mkList(_t2));
-                            return R.mc(R.range(R.neg(v_half), v_half), "map", R.blk((v___4_80 = v___3_79) => {
-                            return R.arrayLit([R.mc(R.add(v_cell_2dx, R.mul(v___4_80, v_dx)), "floor"), R.mc(R.add(v_cell_2dy, R.mul(v___4_80, v_dy)), "floor")], false);
+                            (_t3 = R.arr(R.list(R.div(R.mul(v_x, v_scale), v_CELL), R.div(R.mul(v_y, v_scale), v_CELL))), v_cell_2dx = _t3[0] ?? R.Any, v_cell_2dy = _t3[1] ?? R.Any, R.mkList(_t3));
+                            return R.mc(R.range(R.neg(v_half), v_half), "map", R.blk((v___4_92 = v___3_90) => {
+                            return R.arrayLit([R.mc(R.add(v_cell_2dx, R.mul(v___4_92, v_dx)), "floor"), R.mc(R.add(v_cell_2dy, R.mul(v___4_92, v_dy)), "floor")], false);
                         }, 1, 1));
                         }
                         function u_occupy(v_label) {
                             let _t1, _t2;
-                            let v___3_81 = R.Any;
+                            let v___3_93 = R.Any;
                             if (v_label instanceof R.RJunction) { const _at = R.autothread(u_occupy, [v_label], 0, "1", null); if (_at !== undefined) return _at; }
                             if (arguments.length !== 1) R.arityError("occupy", 1, arguments.length);
                             if (v_label === R.Mu) R.notAny("$label");
                             v_label = R.item(v_label);
-                            L82: for (const _args of R.iterN((u_cells(...R.spreadArgs(R.aget(v_label, R.upto(5))))), 1)) {
+                            L94: for (const _args of R.iterN((u_cells(v_label)), 1)) {
                                 const [_pos, _named] = R.splitArgs(_args);
                                 if (_pos.length < 1) R.tooFew("", 1, _pos.length);
                                 if (_pos.length > 1) R.tooMany("", 1, _pos.length);
@@ -779,13 +867,13 @@ R.main(async () => {
                                 v_y = R.item(v_y);
                                 {
                                     {
-                                        L83: for (let v_dx of R.rangeIter(R.neg(1), 1, false, false)) {
+                                        L95: for (let v_dx of R.rangeIter(R.neg(1), 1, false, false)) {
                                             v_dx = R.item(v_dx);
                                             {
                                                 {
-                                                    L85: for (let v___4_84 of R.rangeIter(R.neg(1), 1, false, false)) {
+                                                    L97: for (let v___4_96 of R.rangeIter(R.neg(1), 1, false, false)) {
                                                         {
-                                                            R.hset(h_taken, ("" + R.str(R.add(v_x, v_dx)) + "/" + R.str(R.add(v_y, v___4_84))), true);
+                                                            R.hset(h_taken, ("" + R.str(R.add(v_x, v_dx)) + "/" + R.str(R.add(v_y, v___4_96))), true);
                                                         }
                                                     }
                                                 }
@@ -797,7 +885,7 @@ R.main(async () => {
                             return R.Nil;
                         }
                         function u_lowered(v_label) {
-                            let v___3_86 = R.Any;
+                            let v___3_98 = R.Any;
                             if (v_label instanceof R.RJunction) { const _at = R.autothread(u_lowered, [v_label], 0, "1", null); if (_at !== undefined) return _at; }
                             if (arguments.length !== 1) R.arityError("lowered", 1, arguments.length);
                             if (v_label === R.Mu) R.notAny("$label");
@@ -805,15 +893,15 @@ R.main(async () => {
                             return R.arrayLit([R.slip(R.aget(v_label, R.upto(3))), R.add(R.aget(v_label, 3), R.div(v_POI_2dDROP, v_scale)), 0], false);
                         }
                         {
-                            L89: for (let v___3_88 of R.iterTopic(R.list(R.slip(a_places), R.slip(a_fit), R.slip(R.mc(a_fit_2dpois, "map", R.blk((v___3_87 = v___2_75) => {
-            return (u_lowered(v___3_87));
+                            L101: for (let v___3_100 of R.iterTopic(R.list(R.slip(a_places), R.slip(a_fit), R.slip(R.mc(a_fit_2dpois, "map", R.blk((v___3_99 = v___2_86) => {
+            return (u_lowered(v___3_99));
         }, 1, 1)))))) {
                                 {
-                                    R.sink((u_occupy(v___3_88)));
+                                    R.sink((u_occupy(v___3_100)));
                                 }
                             }
                         }
-                        L90: for (const _args of R.iterN(a_sorted, 1)) {
+                        L102: for (const _args of R.iterN(a_sorted, 1)) {
                             const [_pos, _named] = R.splitArgs(_args);
                             if (_pos.length < 1) R.tooFew("", 1, _pos.length);
                             let h_street = _pos[0];
@@ -822,11 +910,24 @@ R.main(async () => {
                                 let v_size = R.hget(h_street_2dsize, R.hget(h_street, "class"));
                                 let v_roomy = R.mc(c_Rules, "roomy", R.item(R.hget(h_street, "class")));
                                 let v_width = R.div(R.add(R.mul(R.mul(R.mc(v_text, "chars"), v_size), _lit7), 4), v_scale);
+                                function u_repeated(v_x, v_y) {
+                                    let _t1;
+                                    let v___3_103 = R.Any;
+                                    if (v_x instanceof R.RJunction || v_y instanceof R.RJunction) { const _at = R.autothread(u_repeated, [v_x, v_y], 0, "11", null); if (_at !== undefined) return _at; }
+                                    if (arguments.length !== 2) R.arityError("repeated", 2, arguments.length);
+                                    if (v_x === R.Mu) R.notAny("$x");
+                                    if (v_y === R.Mu) R.notAny("$y");
+                                    v_x = R.item(v_x);
+                                    v_y = R.item(v_y);
+                                    return R.so((R.truthy(_t1 = R.hget(h_spots, v_text)) ? R.mc(R.hget(h_spots, v_text), "grep", R.blk((v___4_104 = v___3_103) => {
+                                    return R.lt(R.add(R.pow(R.sub(R.aget(v___4_104, 0), v_x), 2), R.pow(R.sub(R.aget(v___4_104, 1), v_y), 2)), R.pow(R.div(v_APART, v_scale), 2));
+                                }, 1, 1)) : _t1));
+                                }
                                 {
-                                    L91: for (let v_line of R.iter(R.mc(R.hget(h_street, "lines"), "list"))) {
+                                    L105: for (let v_line of R.iter(R.mc(R.hget(h_street, "lines"), "list"))) {
                                         v_line = R.item(v_line);
                                         {
-                                            L92: for (const _args of R.iterN(R.mc(self, "!spots-along", R.item(v_line), R.item(v_width), R.div(100, v_scale), R.div(v_BEND, v_scale)), 1)) {
+                                            L106: for (const _args of R.iterN(R.mc(self, "!spots-along", R.item(v_line), R.item(v_width), R.div(100, v_scale), (u_parts_2dof(R.item(v_text))), R.item(v_times), u_repeated), 1)) {
                                                 const [_pos, _named] = R.splitArgs(_args);
                                                 if (_pos.length < 1) R.tooFew("", 1, _pos.length);
                                                 if (_pos.length > 1) R.tooMany("", 1, _pos.length);
@@ -838,16 +939,14 @@ R.main(async () => {
                                                 v_y = R.item(v_y);
                                                 let v_angle = _t2[2] ?? R.Any;
                                                 v_angle = R.item(v_angle);
-                                                let v_angle_2dat = _t2[3] ?? R.Any;
-                                                v_angle_2dat = R.item(v_angle_2dat);
+                                                let v_under = _t2[3] ?? R.Any;
+                                                v_under = R.item(v_under);
                                                 {
-                                                    if (R.truthy((R.truthy(_t3 = R.hget(h_spots, v_text)) ? R.mc(R.hget(h_spots, v_text), "first", R.blk((v___3_93 = v___2_75) => {
-            return R.lt(R.add(R.pow(R.sub(R.aget(v___3_93, 0), v_x), 2), R.pow(R.sub(R.aget(v___3_93, 1), v_y), 2)), R.pow(R.div(v_APART, v_scale), 2));
-        }, 1, 1)) : _t3))) {
-                                                        continue L92;
+                                                    if (R.truthy((u_repeated(R.item(v_x), R.item(v_y))))) {
+                                                        continue L106;
                                                     }
-                                                    let v_label = R.arrayLit([v_text, v_size, v_x, v_y, v_angle, v_roomy], false);
-                                                    if (R.truthy(R.mc((u_cells(...R.spreadArgs(R.aget(v_label, R.upto(5))))), "first", R.blk((..._args) => {
+                                                    let v_label = R.arrayLit([v_text, v_size, v_x, v_y, v_angle, v_roomy, v_under], false);
+                                                    if (R.truthy(R.mc((u_cells(R.item(v_label))), "first", R.blk((..._args) => {
             let _t1, _t2;
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 1) R.tooFew("", 1, _pos.length);
@@ -860,21 +959,10 @@ R.main(async () => {
             v_cell_2dy = R.item(v_cell_2dy);
             return R.hget(h_taken, ("" + R.str(v_cell_2dx) + "/" + R.str(v_cell_2dy)));
         }, 1, 1)))) {
-                                                        continue L92;
+                                                        continue L106;
                                                     }
                                                     R.sink((u_occupy(R.item(v_label))));
-                                                    let a_angles = R.newArray(R.list(R.item(v_angle)));
-                                                    if (R.truthy(R.numeq(v_level, v_TILE_2dZOOM))) {
-                                                        {
-                                                            L95: for (let v___3_94 of R.rangeIter(1, R.mc(R.add(R.sub(R.sub(v_MAX_2dZOOM, v_level), v_step), _lit9), "ceiling"), false, false)) {
-                                                                {
-                                                                    R.sink(R.mc(a_angles, "push", R.callCode(v_angle_2dat, R.div(v_width, R.pow(2, v___3_94)), R.mc(a_angles, "tail"))));
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                    R.sink(R.mc(v_label = R.vivArray(v_label), "push", a_angles));
-                                                    (_t4 = h_spots, _t5 = v_text, R.defined(_t6 = R.hget(_t4, _t5)) ? _t6 : R.hset(_t4, _t5, R.arrayLit([], false)));
+                                                    (_t3 = h_spots, _t4 = v_text, R.defined(_t5 = R.hget(_t3, _t4)) ? _t5 : R.hset(_t3, _t4, R.arrayLit([], false)));
                                                     R.sink(R.mc(R.hviv(h_spots, v_text, "@"), "push", R.arrayLit([v_x, v_y], false)));
                                                     R.sink(R.mc(a_added, "push", R.item(v_label)));
                                                 }
@@ -885,8 +973,8 @@ R.main(async () => {
                             }
                         }
                         R.sink(R.mc(a_fit, "append", a_added));
-                        L97: for (const _args of R.iterN(R.mc(a_sorted_2dpois, "grep", R.blk((v___3_96 = v___2_75) => {
-            return R.le(R.hget(v___3_96, "zoom"), R.add(v_level, v_step));
+                        L108: for (const _args of R.iterN(R.mc(a_sorted_2dpois, "grep", R.blk((v___3_107 = v___2_86) => {
+            return R.le(R.hget(v___3_107, "zoom"), R.add(v_level, v_step));
         }, 1, 1)), 1)) {
                             const [_pos, _named] = R.splitArgs(_args);
                             if (_pos.length < 1) R.tooFew("", 1, _pos.length);
@@ -895,21 +983,21 @@ R.main(async () => {
                                 let v_text;
                                 let v_x;
                                 let v_y;
-                                (_t7 = R.arr(R.hget(h_poi, R.arrayLit(["text", "x", "y"], false))), v_text = _t7[0] ?? R.Any, v_x = _t7[1] ?? R.Any, v_y = _t7[2] ?? R.Any, R.mkList(_t7));
+                                (_t6 = R.arr(R.hget(h_poi, R.arrayLit(["text", "x", "y"], false))), v_text = _t6[0] ?? R.Any, v_x = _t6[1] ?? R.Any, v_y = _t6[2] ?? R.Any, R.mkList(_t6));
                                 let v_w;
                                 let v_h;
-                                (_t8 = R.arr(R.list(R.div(R.add(R.mul(R.mul(R.mc(v_text, "chars"), v_POI_2dSIZE), _lit10), 4), v_scale), R.div(24, v_scale))), v_w = _t8[0] ?? R.Any, v_h = _t8[1] ?? R.Any, R.mkList(_t8));
-                                if (!R.truthy((R.truthy(_t9 = (_t10 = v_w, _t11 = v_x, R.truthy(R.le(_t10, _t11)) && (_t12 = R.sub(1, v_w), R.truthy(R.lt(_t11, _t12))))) ? (_t13 = v_h, _t14 = v_y, R.truthy(R.le(_t13, _t14)) && (_t15 = R.sub(1, v_h), R.truthy(R.lt(_t14, _t15)))) : _t9))) {
-                                    continue L97;
+                                (_t7 = R.arr(R.list(R.div(R.add(R.mul(R.mul(R.mc(v_text, "chars"), v_POI_2dSIZE), _lit8), 4), v_scale), R.div(24, v_scale))), v_w = _t7[0] ?? R.Any, v_h = _t7[1] ?? R.Any, R.mkList(_t7));
+                                if (!R.truthy((R.truthy(_t8 = (_t9 = v_w, _t10 = v_x, R.truthy(R.le(_t9, _t10)) && (_t11 = R.sub(1, v_w), R.truthy(R.lt(_t10, _t11))))) ? (_t12 = v_h, _t13 = v_y, R.truthy(R.le(_t12, _t13)) && (_t14 = R.sub(1, v_h), R.truthy(R.lt(_t13, _t14)))) : _t8))) {
+                                    continue L108;
                                 }
-                                if (R.truthy((R.truthy(_t16 = R.hget(h_poi_2dspots, v_text)) ? R.mc(R.hget(h_poi_2dspots, v_text), "first", R.blk((v___3_98 = v___2_75) => {
-            return R.lt(R.add(R.pow(R.sub(R.aget(v___3_98, 0), v_x), 2), R.pow(R.sub(R.aget(v___3_98, 1), v_y), 2)), R.pow(R.div(v_APART, v_scale), 2));
-        }, 1, 1)) : _t16))) {
-                                    continue L97;
+                                if (R.truthy((R.truthy(_t15 = R.hget(h_poi_2dspots, v_text)) ? R.mc(R.hget(h_poi_2dspots, v_text), "first", R.blk((v___3_109 = v___2_86) => {
+            return R.lt(R.add(R.pow(R.sub(R.aget(v___3_109, 0), v_x), 2), R.pow(R.sub(R.aget(v___3_109, 1), v_y), 2)), R.pow(R.div(v_APART, v_scale), 2));
+        }, 1, 1)) : _t15))) {
+                                    continue L108;
                                 }
                                 let v_label = R.arrayLit([v_text, v_POI_2dSIZE, v_x, v_y, 0, R.Nil, R.Nil, R.hget(h_poi, "class"), R.hget(h_poi, "osm")], false);
                                 let v_below = (u_lowered(R.item(v_label)));
-                                if (R.truthy(R.mc((u_cells(...R.spreadArgs(v_below))), "first", R.blk((..._args) => {
+                                if (R.truthy(R.mc((u_cells(R.item(v_below))), "first", R.blk((..._args) => {
             let _t1, _t2;
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 1) R.tooFew("", 1, _pos.length);
@@ -922,28 +1010,28 @@ R.main(async () => {
             v_cell_2dy = R.item(v_cell_2dy);
             return R.hget(h_taken, ("" + R.str(v_cell_2dx) + "/" + R.str(v_cell_2dy)));
         }, 1, 1)))) {
-                                    continue L97;
+                                    continue L108;
                                 }
                                 R.sink((u_occupy(R.item(v_below))));
-                                (_t17 = h_poi_2dspots, _t18 = v_text, R.defined(_t19 = R.hget(_t17, _t18)) ? _t19 : R.hset(_t17, _t18, R.arrayLit([], false)));
+                                (_t16 = h_poi_2dspots, _t17 = v_text, R.defined(_t18 = R.hget(_t16, _t17)) ? _t18 : R.hset(_t16, _t17, R.arrayLit([], false)));
                                 R.sink(R.mc(R.hviv(h_poi_2dspots, v_text, "@"), "push", R.arrayLit([v_x, v_y], false)));
                                 R.sink(R.mc(a_fit_2dpois, "push", R.item(v_label)));
                                 R.sink(R.mc(a_added, "push", R.item(v_label)));
                             }
                         }
-                        R.sink(R.mc(a_steps, "push", R.arrayLit([R.sub(R.add(v_level, v_step), _lit11), a_added], false)));
+                        R.sink(R.mc(a_steps, "push", R.arrayLit([R.sub(R.add(v_level, v_step), _lit9), a_added], false)));
                     }
                 }
             }
             return a_steps;
         }
         function m_Labels___21spots_2dalong(self, ..._args) {
-            let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8;
-            let v___2_99 = R.Any;
-            if (R.anyJunction(_args)) { const _at = R.autothread(m_Labels___21spots_2dalong, [self, ..._args], 1, "1111", null); if (_at !== undefined) return _at; }
+            let _t1, _t2, _t3;
+            let v___2_110 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(m_Labels___21spots_2dalong, [self, ..._args], 1, "111111", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
-            if (_pos.length < 4) R.tooFew("Labels.!spots-along", 4, _pos.length);
-            if (_pos.length > 4) R.tooMany("Labels.!spots-along", 4, _pos.length);
+            if (_pos.length < 6) R.tooFew("Labels.!spots-along", 6, _pos.length);
+            if (_pos.length > 6) R.tooMany("Labels.!spots-along", 6, _pos.length);
             let a_line = R.bindArray(_pos[0]);
             let v_width = _pos[1];
             if (v_width === R.Mu) R.notAny("$width");
@@ -951,94 +1039,55 @@ R.main(async () => {
             let v_every = _pos[2];
             if (v_every === R.Mu) R.notAny("$every");
             v_every = R.item(v_every);
-            let v_bend = _pos[3];
-            if (v_bend === R.Mu) R.notAny("$bend");
-            v_bend = R.item(v_bend);
-            let a_at = R.newArray(R.list(0));
-            {
-                L100: for (let v_i of R.rangeIter(1, a_line, false, true)) {
-                    v_i = R.item(v_i);
-                    {
-                        let v_a;
-                        let v_b;
-                        (_t1 = R.arr(R.list(R.item(R.aget(a_line, R.sub(v_i, 1))), R.item(R.aget(a_line, v_i)))), v_a = _t1[0] ?? R.Any, v_b = _t1[1] ?? R.Any, R.mkList(_t1));
-                        R.sink(R.mc(a_at, "push", R.add(R.aget(a_at, R.sub(v_i, 1)), R.sqrt(R.add(R.pow(R.sub(R.aget(v_b, 0), R.aget(v_a, 0)), 2), R.pow(R.sub(R.aget(v_b, 1), R.aget(v_a, 1)), 2))))));
-                    }
-                }
-            }
-            let v_length = R.aget(a_at, R.wc(((_w1) => R.sub(_w1, 1)), 1));
+            let v_parts = _pos[3];
+            if (v_parts === R.Mu) R.notAny("$parts");
+            v_parts = R.item(v_parts);
+            let v_times = _pos[4];
+            if (v_times === R.Mu) R.notAny("$times");
+            v_times = R.item(v_times);
+            let c_repeated = _pos[5];
+            let a_at = R.newArray((u_lengths_2dalong(a_line)));
+            let v_length = R.mc(a_at, "tail");
             if (R.truthy(R.lt(v_length, v_width))) {
                 return R.list();
-            }
-            function u_point(v_along) {
-                let _t1, _t2, _t3;
-                let v___3_101 = R.Any;
-                if (v_along instanceof R.RJunction) { const _at = R.autothread(u_point, [v_along], 0, "1", null); if (_at !== undefined) return _at; }
-                if (arguments.length !== 1) R.arityError("point", 1, arguments.length);
-                if (v_along === R.Mu) R.notAny("$along");
-                v_along = R.item(v_along);
-                let v_i = 1;
-                L102: while (R.truthy((R.truthy(_t1 = R.lt(v_i, R.mc(a_line, "end"))) ? R.lt(R.aget(a_at, v_i), v_along) : _t1))) {
-                    {
-                        (_t2 = v_i, v_i = R.inc(_t2), (R.defined(_t2) ? _t2 : 0));
-                    }
-                }
-                let v_a;
-                let v_b;
-                (_t3 = R.arr(R.list(R.item(R.aget(a_line, R.sub(v_i, 1))), R.item(R.aget(a_line, v_i)))), v_a = _t3[0] ?? R.Any, v_b = _t3[1] ?? R.Any, R.mkList(_t3));
-                let v_step = R.sub(R.aget(a_at, v_i), R.aget(a_at, R.sub(v_i, 1)));
-                let v_part = (R.truthy(R.boolOf(v_step, v___3_101)) ? R.div(R.sub(v_along, R.aget(a_at, R.sub(v_i, 1))), v_step) : 0);
-                return R.list(R.add(R.aget(v_a, 0), R.mul(R.sub(R.aget(v_b, 0), R.aget(v_a, 0)), v_part)), R.add(R.aget(v_a, 1), R.mul(R.sub(R.aget(v_b, 1), R.aget(v_a, 1)), v_part)));
             }
             let v_middle = R.div(v_length, 2);
             let v_sides = R.mc(R.div(R.div(R.sub(v_length, v_width), 2), v_every), "floor");
             let a_spots = R.mkArray([]);
             {
-                L104: for (let v_n of R.iter(R.flat(0, R.mc(R.range(1, v_sides), "map", R.blk((v___3_103 = v___2_99) => {
-            return R.slip(R.list(v___3_103, R.neg(v___3_103)));
+                L112: for (let v_n of R.iter(R.flat(0, R.mc(R.range(1, v_sides), "map", R.blk((v___3_111 = v___2_110) => {
+            return R.slip(R.list(v___3_111, R.neg(v___3_111)));
         }, 1, 1))))) {
                     v_n = R.item(v_n);
                     {
                         let v_along = R.add(v_middle, R.mul(v_n, v_every));
-                        let v_x0;
-                        let v_y0;
-                        (_t2 = R.arr((u_point(R.sub(v_along, R.div(v_width, 2))))), v_x0 = _t2[0] ?? R.Any, v_y0 = _t2[1] ?? R.Any, R.mkList(_t2));
-                        let v_x1;
-                        let v_y1;
-                        (_t3 = R.arr((u_point(R.add(v_along, R.div(v_width, 2))))), v_x1 = _t3[0] ?? R.Any, v_y1 = _t3[1] ?? R.Any, R.mkList(_t3));
-                        if (!R.truthy((R.truthy(_t4 = (R.truthy(_t5 = (R.truthy(_t6 = R.le(0, R.OPS["min"](v_x0, v_x1))) ? R.lt(R.OPS["max"](v_x0, v_x1), 1) : _t6)) ? R.le(0, R.OPS["min"](v_y0, v_y1)) : _t5)) ? R.lt(R.OPS["max"](v_y0, v_y1), 1) : _t4))) {
-                            continue L104;
-                        }
-                        let v_dx;
-                        let v_dy;
-                        (_t7 = R.arr(R.list(R.sub(v_x1, v_x0), R.sub(v_y1, v_y0))), v_dx = _t7[0] ?? R.Any, v_dy = _t7[1] ?? R.Any, R.mkList(_t7));
-                        let v_chord = R.sqrt(R.add(R.pow(v_dx, 2), R.pow(v_dy, 2)));
-                        if (R.truthy(R.lt(v_chord, R.mul(v_width, _lit12)))) {
-                            continue L104;
-                        }
                         let v_x;
                         let v_y;
-                        (_t8 = R.arr((u_point(R.item(v_along)))), v_x = _t8[0] ?? R.Any, v_y = _t8[1] ?? R.Any, R.mkList(_t8));
-                        let a_under = R.newArray(R.list(R.arrayLit([v_x0, v_y0], false), R.arrayLit([v_x1, v_y1], false), R.slip(R.aget(a_line, R.mc(R.upto(a_line), "grep", R.blk((v___3_105 = v___2_99) => {
-            return R.lt(R.abs(R.sub(R.aget(a_at, v___3_105), v_along)), R.div(v_width, 2));
-        }, 1, 1))))));
-                        if (R.truthy(R.mc(a_under, "first", R.blk((v___3_106 = v___2_99) => {
-            return R.gt(R.abs(R.sub(R.mul(R.sub(R.aget(v___3_106, 0), v_x), v_dy), R.mul(R.sub(R.aget(v___3_106, 1), v_y), v_dx))), R.mul(v_bend, v_chord));
-        }, 1, 1)))) {
-                            continue L104;
+                        (_t1 = R.arr((u_point_2dalong(a_line, a_at, R.item(v_along)))), v_x = _t1[0] ?? R.Any, v_y = _t1[1] ?? R.Any, R.mkList(_t1));
+                        if (R.truthy(R.callCode(c_repeated, R.item(v_x), R.item(v_y)))) {
+                            continue L112;
                         }
-                        R.sink(R.mc(a_spots, "push", R.arrayLit([v_x, v_y, (u_upright_5f_5fM6(R.div(R.mul(R.atan2(R.item(v_dy), R.item(v_dx)), 180), Math.PI), 0)), (v_wide, v_before) => {
-            let _t1, _t2;
-            v_wide = R.item(v_wide);
-            v_before = R.item(v_before);
-            let v_ax;
-            let v_ay;
-            (_t1 = R.arr((u_point(R.sub(v_along, R.div(v_wide, 2))))), v_ax = _t1[0] ?? R.Any, v_ay = _t1[1] ?? R.Any, R.mkList(_t1));
-            let v_bx;
-            let v_by;
-            (_t2 = R.arr((u_point(R.add(v_along, R.div(v_wide, 2))))), v_bx = _t2[0] ?? R.Any, v_by = _t2[1] ?? R.Any, R.mkList(_t2));
-            return (u_upright_5f_5fM6(R.div(R.mul(R.atan2(R.sub(v_by, v_ay), R.sub(v_bx, v_ax)), 180), Math.PI), v_before));
-        }], false)));
+                        let a_inside = R.newArray(R.mc(R.upto(a_line), "grep", R.blk((v___3_113 = v___2_110) => {
+            return R.lt(R.abs(R.sub(R.aget(a_at, v___3_113), v_along)), R.mul(v_width, _lit10));
+        }, 1, 1)));
+                        let a_under = R.newArray(R.list((u_point_2dalong(a_line, a_at, R.sub(v_along, R.div(v_width, 2)))), R.slip(R.aget(a_line, a_inside)), (u_point_2dalong(a_line, a_at, R.add(v_along, R.div(v_width, 2))))));
+                        if (R.truthy(R.mc(a_under, "first", R.blk((v___3_114 = v___2_110) => {
+            let _t1, _t2, _t3, _t4, _t5, _t6, _t7;
+            return !R.truthy((R.truthy(_t1 = (_t2 = 0, _t3 = R.aget(v___3_114, 0), R.truthy(R.le(_t2, _t3)) && (_t4 = 1, R.truthy(R.lt(_t3, _t4))))) ? (_t5 = 0, _t6 = R.aget(v___3_114, 1), R.truthy(R.le(_t5, _t6)) && (_t7 = 1, R.truthy(R.lt(_t6, _t7)))) : _t1));
+        }, 1, 1)))) {
+                            continue L112;
+                        }
+                        if (R.truthy(R.lt(R.aget(R.mc(a_under, "tail"), 0), R.aget(R.aget(a_under, 0), 0)))) {
+                            R.sink((_t2 = a_under, a_under = R.mc(_t2, "reverse")));
+                        }
+                        let v_angle = (u_direction_5f_5fM6(R.item(R.aget(a_under, 0)), R.mc(a_under, "tail")));
+                        let v_bends = R.gt((u_strays_5f_5fM6(a_under)), v_STRAIGHT);
+                        if (R.truthy((R.truthy(_t3 = R.boolOf(v_bends, v___2_110)) ? R.mc(R.range(0, v_times), "grep", R.blk((v___3_115 = v___2_110) => {
+            return !R.truthy((u_readable_5f_5fM6((u_middle_2dof(a_under, R.div(v_width, R.pow(2, v___3_115)), R.item(v_parts))))));
+        }, 1, 1)) : _t3))) {
+                            continue L112;
+                        }
+                        R.sink(R.mc(a_spots, "push", R.arrayLit([v_x, v_y, (u_upright_5f_5fM6(R.item(v_angle))), (R.truthy(R.boolOf(v_bends, v___2_110)) ? a_under : R.Nil)], false)));
                     }
                 }
             }
@@ -1051,34 +1100,91 @@ R.main(async () => {
         let h_street_2dpriority = R.newHash(R.mc(R.mkList(["motorway", "trunk", "primary", "secondary", "tertiary", "minor", "service", "track", "path"]), "antipairs"));
         const v_SIZE = q_m4_1;
         const v_TILE_2dZOOM = q_m4_2;
-        const v_MAX_2dZOOM = q_m4_3;
         const v_STREETS_2dFROM = 12;
         const v_STREET_2dSTEPS = 4;
-        const v_SMALLEST = R.mul(v_SIZE, _lit13);
+        const v_SMALLEST = R.mul(v_SIZE, _lit11);
         const v_APART = 350;
-        const v_BEND = 3;
+        const v_STRAIGHT = 2;
+        const v_BEND = 45;
+        const v_KINK = 30;
         const v_POI_2dSIZE = 11;
         const v_POI_2dDROP = 8;
         const v_CELL = 12;
-        function u_upright_5f_5fM6(v_angle, v_near) {
-            let v___2_107 = R.Any;
-            if (v_angle instanceof R.RJunction || v_near instanceof R.RJunction) { const _at = R.autothread(u_upright_5f_5fM6, [v_angle, v_near], 0, "11", null); if (_at !== undefined) return _at; }
-            if (arguments.length !== 2) R.arityError("upright__M6", 2, arguments.length);
+        function u_upright_5f_5fM6(v_angle) {
+            let v___2_116 = R.Any;
+            if (v_angle instanceof R.RJunction) { const _at = R.autothread(u_upright_5f_5fM6, [v_angle], 0, "1", null); if (_at !== undefined) return _at; }
+            if (arguments.length !== 1) R.arityError("upright__M6", 1, arguments.length);
             if (v_angle === R.Mu) R.notAny("$angle");
-            if (v_near === R.Mu) R.notAny("$near");
             v_angle = R.item(v_angle);
-            v_near = R.item(v_near);
-            return R.sub(v_angle, R.mul(180, R.mc(R.div(R.sub(v_angle, v_near), 180), "round")));
+            return R.sub(v_angle, R.mul(180, R.mc(R.div(v_angle, 180), "round")));
         }
-        return { "u_upright_5f_5fM6": u_upright_5f_5fM6, "c_Labels": c_Labels };
+        function u_direction_5f_5fM6(v_from, v_to) {
+            let v___2_117 = R.Any;
+            if (v_from instanceof R.RJunction || v_to instanceof R.RJunction) { const _at = R.autothread(u_direction_5f_5fM6, [v_from, v_to], 0, "11", null); if (_at !== undefined) return _at; }
+            if (arguments.length !== 2) R.arityError("direction__M6", 2, arguments.length);
+            if (v_from === R.Mu) R.notAny("$from");
+            if (v_to === R.Mu) R.notAny("$to");
+            v_from = R.item(v_from);
+            v_to = R.item(v_to);
+            return R.div(R.mul(R.atan2(R.sub(R.aget(v_to, 1), R.aget(v_from, 1)), R.sub(R.aget(v_to, 0), R.aget(v_from, 0))), 180), Math.PI);
+        }
+        function u_turn_5f_5fM6(v_from, v_to) {
+            let v___2_118 = R.Any;
+            if (v_from instanceof R.RJunction || v_to instanceof R.RJunction) { const _at = R.autothread(u_turn_5f_5fM6, [v_from, v_to], 0, "11", null); if (_at !== undefined) return _at; }
+            if (arguments.length !== 2) R.arityError("turn__M6", 2, arguments.length);
+            if (v_from === R.Mu) R.notAny("$from");
+            if (v_to === R.Mu) R.notAny("$to");
+            v_from = R.item(v_from);
+            v_to = R.item(v_to);
+            return R.abs(R.sub(R.sub(v_to, v_from), R.mul(360, R.mc(R.div(R.sub(v_to, v_from), 360), "round"))));
+        }
+        function u_directions_5f_5fM6(..._args) {
+            let v___2_119 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_directions_5f_5fM6, [..._args], 0, "1", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 1) R.tooFew("directions__M6", 1, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            return R.mc(R.mc(R.range(1, a_line, false, true), "map", R.blk((v___3_120 = v___2_119) => {
+            return (u_direction_5f_5fM6(R.item(R.aget(a_line, R.sub(v___3_120, 1))), R.item(R.aget(a_line, v___3_120))));
+        }, 1, 1)), "Array");
+        }
+        function u_strays_5f_5fM6(..._args) {
+            let v___2_121 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_strays_5f_5fM6, [..._args], 0, "1", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 1) R.tooFew("strays__M6", 1, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            let v_overall = (u_direction_5f_5fM6(R.item(R.aget(a_line, 0)), R.mc(a_line, "tail")));
+            return R.mc(R.mc((u_directions_5f_5fM6(a_line)), "map", R.blk((v___3_122 = v___2_121) => {
+            return (u_turn_5f_5fM6(R.item(v_overall), v___3_122));
+        }, 1, 1)), "max");
+        }
+        function u_readable_5f_5fM6(..._args) {
+            let _t1;
+            let v___2_123 = R.Any;
+            if (R.anyJunction(_args)) { const _at = R.autothread(u_readable_5f_5fM6, [..._args], 0, "1", null); if (_at !== undefined) return _at; }
+            const [_pos, _named] = R.splitArgs(_args);
+            if (_pos.length < 1) R.tooFew("readable__M6", 1, _pos.length);
+            let a_line = R.bindArray(_pos[0]);
+            let a_ways = R.newArray((u_directions_5f_5fM6(a_line)));
+            return (R.truthy(_t1 = R.le((u_strays_5f_5fM6(a_line)), v_BEND)) ? !R.truthy(R.mc(R.range(1, a_ways, false, true), "first", R.blk((v___3_124 = v___2_123) => {
+            return R.gt((u_turn_5f_5fM6(R.item(R.aget(a_ways, R.sub(v___3_124, 1))), R.item(R.aget(a_ways, v___3_124)))), v_KINK);
+        }, 1, 1))) : _t1);
+        }
+        return { "u_upright_5f_5fM6": u_upright_5f_5fM6, "u_direction_5f_5fM6": u_direction_5f_5fM6, "u_turn_5f_5fM6": u_turn_5f_5fM6, "u_directions_5f_5fM6": u_directions_5f_5fM6, "u_strays_5f_5fM6": u_strays_5f_5fM6, "u_readable_5f_5fM6": u_readable_5f_5fM6, "c_Labels": c_Labels };
     })();
     const u_upright_5f_5fM6 = __m6["u_upright_5f_5fM6"];
+    const u_direction_5f_5fM6 = __m6["u_direction_5f_5fM6"];
+    const u_turn_5f_5fM6 = __m6["u_turn_5f_5fM6"];
+    const u_directions_5f_5fM6 = __m6["u_directions_5f_5fM6"];
+    const u_strays_5f_5fM6 = __m6["u_strays_5f_5fM6"];
+    const u_readable_5f_5fM6 = __m6["u_readable_5f_5fM6"];
     const c_Labels = __m6["c_Labels"];
     const __m7 = (() => {
         let v___0 = R.Any;
         function m_Tile_2dDecoder__read_2dtile(self, ..._args) {
-            let _t1;
-            let v___2_108 = R.Any;
+            let _t1, _t2, _t3, _t4, _t5;
+            let v___2_125 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Tile_2dDecoder__read_2dtile, [self, ..._args], 1, "11", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 1) R.tooFew("Tile-Decoder.read-tile", 1, _pos.length);
@@ -1089,32 +1195,50 @@ R.main(async () => {
             let v_buildings = (_pos.length > 1 ? _pos[1] : R.Nil);
             if (v_buildings === R.Mu) R.notAny("$buildings");
             v_buildings = R.item(v_buildings);
-            R.sink(R.mc(R.construct(c_Pbf, R.named([["bytes", v_bytes]])), "each-field", (_anon1, v_layer) => {
-            _anon1 = R.item(_anon1);
-            v_layer = R.item(v_layer);
-            return R.mc(self, "!read-layer", v_layer, R.blk((v___4_109 = v___2_108) => {
+            L126: for (const _args of R.iterN(R.mc(R.construct(c_Pbf, R.named([["bytes", v_bytes]])), "fields"), 1)) {
+                const [_pos, _named] = R.splitArgs(_args);
+                if (_pos.length < 1) R.tooFew("", 1, _pos.length);
+                if (_pos.length > 1) R.tooMany("", 1, _pos.length);
+                _t1 = _pos[0];
+                _t2 = R.arr(_t1);
+                let _anon = _t2[0] ?? R.Any;
+                _anon = R.item(_anon);
+                let v_layer = _t2[1] ?? R.Any;
+                v_layer = R.item(v_layer);
+                {
+                    R.sink(R.mc(self, "!read-layer", R.item(v_layer), R.blk((v___3_127 = v___2_125) => {
             let _t1;
-            return (R.truthy(_t1 = R.sne(v___4_109, "building")) ? _t1 : !R.truthy(R.mc(v_buildings, "defined")));
-        }, 1, 1));
-        }));
+            return (R.truthy(_t1 = R.sne(v___3_127, "building")) ? _t1 : !R.truthy(R.mc(v_buildings, "defined")));
+        }, 1, 1)));
+                }
+            }
             if (R.truthy(R.mc(v_buildings, "defined"))) {
-                R.sink(R.mc(R.construct(c_Pbf, R.named([["bytes", v_buildings]])), "each-field", (_anon1, v_layer) => {
-            _anon1 = R.item(_anon1);
-            v_layer = R.item(v_layer);
-            return R.mc(self, "!read-layer", v_layer, R.blk((v___4_110 = v___2_108) => {
-            return R.seq(v___4_110, "building");
-        }, 1, 1));
-        }));
+                L128: for (const _args of R.iterN(R.mc(R.construct(c_Pbf, R.named([["bytes", v_buildings]])), "fields"), 1)) {
+                    const [_pos, _named] = R.splitArgs(_args);
+                    if (_pos.length < 1) R.tooFew("", 1, _pos.length);
+                    if (_pos.length > 1) R.tooMany("", 1, _pos.length);
+                    _t3 = _pos[0];
+                    _t4 = R.arr(_t3);
+                    let _anon = _t4[0] ?? R.Any;
+                    _anon = R.item(_anon);
+                    let v_layer = _t4[1] ?? R.Any;
+                    v_layer = R.item(v_layer);
+                    {
+                        R.sink(R.mc(self, "!read-layer", R.item(v_layer), R.blk((v___3_129 = v___2_125) => {
+            return R.seq(v___3_129, "building");
+        }, 1, 1)));
+                    }
+                }
             }
             let v_numbers;
             let v_parts;
-            (_t1 = R.arr(R.mc(self, "!pack-shapes")), v_numbers = _t1[0] ?? R.Any, v_parts = _t1[1] ?? R.Any, R.mkList(_t1));
+            (_t5 = R.arr(R.mc(self, "!pack-shapes")), v_numbers = _t5[0] ?? R.Any, v_parts = _t5[1] ?? R.Any, R.mkList(_t5));
             let a_places = R.newArray(R.mc(c_Labels, "fit-labels", self.a_labels));
             return R.newHash(R.list(R.pair("numbers", v_numbers), R.pair("parts", v_parts), R.pair("extent", v_EXTENT), R.pair("labels", R.arrayLit([R.arrayLit([0, a_places], false), R.slip(R.mc(c_Labels, "fit-streets", self.a_streets, a_places, R.item(self.a_level), self.a_pois))], false))));
         }
         function m_Tile_2dDecoder___21read_2dlayer(self, ..._args) {
-            let _t1;
-            let v___2_111 = R.Any;
+            let _t1, _t2, _t3, _t4;
+            let v___2_130 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Tile_2dDecoder___21read_2dlayer, [self, ..._args], 1, "11", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 2) R.tooFew("Tile-Decoder.!read-layer", 2, _pos.length);
@@ -1129,45 +1253,52 @@ R.main(async () => {
             let a_values;
             R.list(R.item(v_name), a_features = R.mkArray([]), a_keys = R.mkArray([]), a_values = R.mkArray([]));
             let v_extent = 4096;
-            R.sink(R.mc(v_layer, "each-field", (v_field, v_v) => {
-            let _t1;
-            v_field = R.item(v_field);
-            v_v = R.item(v_v);
-            _given112: {
-                _blk113: {
-                    if (R.smartmatch(v_field, 1)) {
-                        return (v_name = R.mc(v_v, "text"));
-                        break _blk113;
+            L131: for (const _args of R.iterN(R.mc(v_layer, "fields"), 1)) {
+                const [_pos, _named] = R.splitArgs(_args);
+                if (_pos.length < 1) R.tooFew("", 1, _pos.length);
+                if (_pos.length > 1) R.tooMany("", 1, _pos.length);
+                _t1 = _pos[0];
+                _t2 = R.arr(_t1);
+                let v_field = _t2[0] ?? R.Any;
+                v_field = R.item(v_field);
+                let v_v = _t2[1] ?? R.Any;
+                v_v = R.item(v_v);
+                {
+                    _given132: {
+                        _blk133: {
+                            if (R.smartmatch(v_field, 1)) {
+                                (v_name = R.mc(v_v, "text"));
+                                break _blk133;
+                            }
+                            if (R.smartmatch(v_field, 2)) {
+                                R.sink(R.mc(a_features, "push", R.item(v_v)));
+                                break _blk133;
+                            }
+                            if (R.smartmatch(v_field, 3)) {
+                                R.sink(R.mc(a_keys, "push", R.item(v_v)));
+                                break _blk133;
+                            }
+                            if (R.smartmatch(v_field, 4)) {
+                                R.sink(R.mc(a_values, "push", R.item(v_v)));
+                                break _blk133;
+                            }
+                            if (R.smartmatch(v_field, 5)) {
+                                (v_extent = v_v);
+                                break _blk133;
+                            }
+                        }
                     }
-                    if (R.smartmatch(v_field, 2)) {
-                        return R.mc(a_features, "push", v_v);
-                        break _blk113;
-                    }
-                    if (R.smartmatch(v_field, 3)) {
-                        return R.mc(a_keys, "push", v_v);
-                        break _blk113;
-                    }
-                    if (R.smartmatch(v_field, 4)) {
-                        return R.mc(a_values, "push", v_v);
-                        break _blk113;
-                    }
-                    if (R.smartmatch(v_field, 5)) {
-                        return (v_extent = v_v);
-                        break _blk113;
-                    }
-                    return R.Nil;
                 }
             }
-        }));
-            if (R.truthy((R.truthy(_t1 = R.hget(h_wanted, v_name)) ? R.callCode(c_wanted, R.item(v_name)) : _t1))) {
+            if (R.truthy((R.truthy(_t4 = R.hget(h_wanted, v_name)) ? R.callCode(c_wanted, R.item(v_name)) : _t4))) {
                 return R.mc(self, "!read-features", R.item(v_name), R.item(v_extent), a_features, a_keys, a_values);
             } else {
                 return R.mkSlip([]);
             }
         }
         function m_Tile_2dDecoder___21read_2dfeatures(self, ..._args) {
-            let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9, _t10, _t11, _t12, _t13, _t14, _t15, _t16, _t17, _t18, _t19, _t20, _t21, _t22, _t23, _t24, _t25, _t26, _t27, _t28, _t29;
-            let v___2_114 = R.Any;
+            let _t1, _t2, _t3, _t4, _t5, _t6, _t7, _t8, _t9, _t10, _t11, _t12, _t13, _t14, _t15, _t16, _t17, _t18, _t19, _t20, _t21, _t22, _t23, _t24, _t25, _t26, _t27, _t28, _t29, _t30, _t31, _t32;
+            let v___2_134 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Tile_2dDecoder___21read_2dfeatures, [self, ..._args], 1, "11111", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 5) R.tooFew("Tile-Decoder.!read-features", 5, _pos.length);
@@ -1186,7 +1317,7 @@ R.main(async () => {
             let a_key_2dnames = R.newArray(R.hyperMethod(a_keys, "text"));
             let a_seen = R.mkArray([]);
             {
-                L115: for (let v_feature of R.iter(a_features)) {
+                L135: for (let v_feature of R.iter(a_features)) {
                     v_feature = R.item(v_feature);
                     try {
                         let v_type;
@@ -1194,40 +1325,47 @@ R.main(async () => {
                         let a_tags;
                         let v_geometry;
                         (_t2 = R.arr(R.list(0, 0)), v_type = _t2[0] ?? R.Any, v_id = _t2[1] ?? R.Any, a_tags = R.mkArray(_t2.slice(2)), v_geometry = _t2[1000000] ?? R.Any, R.mkList(_t2));
-                        R.sink(R.mc(v_feature, "each-field", (v_field, v_v) => {
-            let _t1;
-            v_field = R.item(v_field);
-            v_v = R.item(v_v);
-            _given116: {
-                _blk117: {
-                    if (R.smartmatch(v_field, 1)) {
-                        return (v_id = v_v);
-                        break _blk117;
-                    }
-                    if (R.smartmatch(v_field, 2)) {
-                        return R.assignArray(a_tags, R.mc(v_v, "varints"));
-                        break _blk117;
-                    }
-                    if (R.smartmatch(v_field, 3)) {
-                        return (v_type = v_v);
-                        break _blk117;
-                    }
-                    if (R.smartmatch(v_field, 4)) {
-                        return (v_geometry = v_v);
-                        break _blk117;
-                    }
-                    return R.Nil;
-                }
-            }
-        }));
+                        L136: for (const _args of R.iterN(R.mc(v_feature, "fields"), 1)) {
+                            const [_pos, _named] = R.splitArgs(_args);
+                            if (_pos.length < 1) R.tooFew("", 1, _pos.length);
+                            if (_pos.length > 1) R.tooMany("", 1, _pos.length);
+                            _t3 = _pos[0];
+                            _t4 = R.arr(_t3);
+                            let v_field = _t4[0] ?? R.Any;
+                            v_field = R.item(v_field);
+                            let v_v = _t4[1] ?? R.Any;
+                            v_v = R.item(v_v);
+                            {
+                                _given137: {
+                                    _blk138: {
+                                        if (R.smartmatch(v_field, 1)) {
+                                            (v_id = v_v);
+                                            break _blk138;
+                                        }
+                                        if (R.smartmatch(v_field, 2)) {
+                                            R.assignArray(a_tags, R.mc(v_v, "varints"));
+                                            break _blk138;
+                                        }
+                                        if (R.smartmatch(v_field, 3)) {
+                                            (v_type = v_v);
+                                            break _blk138;
+                                        }
+                                        if (R.smartmatch(v_field, 4)) {
+                                            (v_geometry = v_v);
+                                            break _blk138;
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         let h_tag = R.mkHash();
                         {
-                            L118: for (let [v_k, v_v] of R.iterN(a_tags, 2)) {
+                            L139: for (let [v_k, v_v] of R.iterN(a_tags, 2)) {
                                 v_k = R.item(v_k);
                                 v_v = R.item(v_v);
                                 {
                                     if (R.truthy(R.hget(h_wanted_2dtag, R.aget(a_key_2dnames, v_k)))) {
-                                        R.hset(h_tag, R.aget(a_key_2dnames, v_k), (_t3 = a_seen, _t4 = v_v, R.defined(_t5 = R.aget(_t3, _t4)) ? _t5 : R.aset(_t3, _t4, R.mc(self, "!read-value", R.item(R.aget(a_values, v_v))))));
+                                        R.hset(h_tag, R.aget(a_key_2dnames, v_k), (_t6 = a_seen, _t7 = v_v, R.defined(_t8 = R.aget(_t6, _t7)) ? _t8 : R.aset(_t6, _t7, R.mc(self, "!read-value", R.item(R.aget(a_values, v_v))))));
                                     }
                                 }
                             }
@@ -1236,66 +1374,66 @@ R.main(async () => {
                             var _anon;
                             let v_x;
                             let v_y;
-                            (_t6 = R.arr(R.mc(v_geometry, "varints")), _anon = _t6[0] ?? R.Any, v_x = _t6[1] ?? R.Any, v_y = _t6[2] ?? R.Any, R.mkList(_t6));
-                            R.sink(R.mc(self.a_labels, "push", R.newHash(R.list(R.pair("x", R.div((u_zigzag(R.item(v_x))), v_extent)), R.pair("y", R.div((u_zigzag(R.item(v_y))), v_extent)), R.pair("text", (R.defined(_t7 = (R.defined(_t8 = R.hget(h_tag, "name:en")) ? _t8 : R.hget(h_tag, "name"))) ? _t7 : "")), R.pair("class", (R.defined(_t9 = R.hget(h_tag, "class")) ? _t9 : "")), R.pair("rank", (R.defined(_t10 = R.hget(h_tag, "rank")) ? _t10 : 99))))));
-                            continue L115;
+                            (_t9 = R.arr(R.mc(v_geometry, "varints")), _anon = _t9[0] ?? R.Any, v_x = _t9[1] ?? R.Any, v_y = _t9[2] ?? R.Any, R.mkList(_t9));
+                            R.sink(R.mc(self.a_labels, "push", R.newHash(R.list(R.pair("x", R.div((u_zigzag(R.item(v_x))), v_extent)), R.pair("y", R.div((u_zigzag(R.item(v_y))), v_extent)), R.pair("text", (R.defined(_t10 = (R.defined(_t11 = R.hget(h_tag, "name:en")) ? _t11 : R.hget(h_tag, "name"))) ? _t10 : "")), R.pair("class", (R.defined(_t12 = R.hget(h_tag, "class")) ? _t12 : "")), R.pair("rank", (R.defined(_t13 = R.hget(h_tag, "rank")) ? _t13 : 99))))));
+                            continue L135;
                         }
                         if (R.truthy(R.seq(v_name, "poi"))) {
-                            let v_text = (R.defined(_t11 = (R.defined(_t12 = R.hget(h_tag, "name:en")) ? _t12 : R.hget(h_tag, "name"))) ? _t11 : (R.throwCtl("next", null)));
-                            let v_class = (R.defined(_t13 = R.hget(h_tag, "class")) ? _t13 : "");
-                            let v_poi = (R.defined(_t14 = R.mc(c_Rules, "poi", R.item(v_class))) ? _t14 : (R.throwCtl("next", null)));
+                            let v_text = (R.defined(_t14 = (R.defined(_t15 = R.hget(h_tag, "name:en")) ? _t15 : R.hget(h_tag, "name"))) ? _t14 : (R.throwCtl("next", null)));
+                            let v_class = (R.defined(_t16 = R.hget(h_tag, "class")) ? _t16 : "");
+                            let v_poi = (R.defined(_t17 = R.mc(c_Rules, "poi", R.item(v_class))) ? _t17 : (R.throwCtl("next", null)));
                             var _anon;
                             let v_x;
                             let v_y;
-                            (_t15 = R.arr(R.mc(v_geometry, "varints")), _anon = _t15[0] ?? R.Any, v_x = _t15[1] ?? R.Any, v_y = _t15[2] ?? R.Any, R.mkList(_t15));
-                            R.sink(R.mc(self.a_pois, "push", R.newHash(R.list(R.pair("text", v_text), R.pair("x", R.div((u_zigzag(R.item(v_x))), v_extent)), R.pair("y", R.div((u_zigzag(R.item(v_y))), v_extent)), R.pair("zoom", R.hget(v_poi, "zoom")), R.pair("class", v_class), R.pair("rank", (R.defined(_t16 = R.hget(h_tag, "rank")) ? _t16 : 999)), R.pair("osm", (u_osm_2did_5f_5fM7(R.item(v_id))))))));
-                            continue L115;
+                            (_t18 = R.arr(R.mc(v_geometry, "varints")), _anon = _t18[0] ?? R.Any, v_x = _t18[1] ?? R.Any, v_y = _t18[2] ?? R.Any, R.mkList(_t18));
+                            R.sink(R.mc(self.a_pois, "push", R.newHash(R.list(R.pair("text", v_text), R.pair("x", R.div((u_zigzag(R.item(v_x))), v_extent)), R.pair("y", R.div((u_zigzag(R.item(v_y))), v_extent)), R.pair("zoom", R.hget(v_poi, "zoom")), R.pair("class", v_class), R.pair("rank", (R.defined(_t19 = R.hget(h_tag, "rank")) ? _t19 : 999)), R.pair("osm", (u_osm_2did_5f_5fM7(R.item(v_id))))))));
+                            continue L135;
                         }
                         if (R.truthy(R.seq(v_name, "transportation_name"))) {
-                            let v_text = (R.defined(_t17 = (R.defined(_t18 = R.hget(h_tag, "name:en")) ? _t18 : R.hget(h_tag, "name"))) ? _t17 : R.hget(h_tag, "ref"));
-                            let v_class = (R.defined(_t19 = R.hget(h_tag, "class")) ? _t19 : "");
-                            if (R.truthy((R.truthy(_t20 = (R.truthy(_t21 = R.numeq(v_type, 2)) ? v_text : _t21)) ? R.mc(c_Labels, "has-room", R.item(v_class), R.item(self.a_level)) : _t20))) {
+                            let v_text = (R.defined(_t20 = (R.defined(_t21 = R.hget(h_tag, "name:en")) ? _t21 : R.hget(h_tag, "name"))) ? _t20 : R.hget(h_tag, "ref"));
+                            let v_class = (R.defined(_t22 = R.hget(h_tag, "class")) ? _t22 : "");
+                            if (R.truthy((R.truthy(_t23 = (R.truthy(_t24 = R.numeq(v_type, 2)) ? v_text : _t24)) ? R.mc(c_Labels, "has-room", R.item(v_class), R.item(self.a_level)) : _t23))) {
                                 R.sink(R.mc(self.a_streets, "push", R.newHash(R.list(R.pair("text", v_text), R.pair("class", v_class), R.pair("lines", R.mc(self, "!read-lines", R.mc(v_geometry, "varints"), v_extent))))));
                             }
-                            continue L115;
+                            continue L135;
                         }
-                        if (R.truthy((R.truthy(_t22 = R.lt(v_type, 2)) ? _t22 : R.hget(h_tag, "maritime")))) {
-                            continue L115;
+                        if (R.truthy((R.truthy(_t25 = R.lt(v_type, 2)) ? _t25 : R.hget(h_tag, "maritime")))) {
+                            continue L135;
                         }
-                        let v_class = (R.defined(_t23 = (R.defined(_t24 = R.hget(h_tag, "class")) ? _t24 : R.hget(h_tag, "admin_level"))) ? _t23 : "");
+                        let v_class = (R.defined(_t26 = (R.defined(_t27 = R.hget(h_tag, "class")) ? _t27 : R.hget(h_tag, "admin_level"))) ? _t26 : "");
                         let a_geometry = R.mkArray([]);
                         {
-                            L119: for (let v_paint of R.iter((R.truthy(R.numeq(v_type, 3)) ? R.mkList(["fill", "outline"]) : R.list("stroke")))) {
+                            L140: for (let v_paint of R.iter((R.truthy(R.numeq(v_type, 3)) ? R.mkList(["fill", "outline"]) : R.list("stroke")))) {
                                 v_paint = R.item(v_paint);
                                 try {
-                                    let v_rule = (R.defined(_t25 = (R.defined(_t26 = R.hget(h_rule_2dfor, ("" + R.str(v_name) + "/" + R.str(v_class) + "/" + R.str(v_paint)))) ? _t26 : R.hget(h_rule_2dfor, ("" + R.str(v_name) + "/*/" + R.str(v_paint))))) ? _t25 : (R.throwCtl("next", null)));
+                                    let v_rule = (R.defined(_t28 = (R.defined(_t29 = R.hget(h_rule_2dfor, ("" + R.str(v_name) + "/" + R.str(v_class) + "/" + R.str(v_paint)))) ? _t29 : R.hget(h_rule_2dfor, ("" + R.str(v_name) + "/*/" + R.str(v_paint))))) ? _t28 : (R.throwCtl("next", null)));
                                     if (!R.truthy(a_geometry)) {
                                         R.assignArray(a_geometry, R.mc(v_geometry, "varints"));
                                     }
-                                    (_t27 = self.a_shapes, _t28 = v_rule, R.defined(_t29 = R.aget(_t27, _t28)) ? _t29 : R.aset(_t27, _t28, R.arrayLit([], false)));
+                                    (_t30 = self.a_shapes, _t31 = v_rule, R.defined(_t32 = R.aget(_t30, _t31)) ? _t32 : R.aset(_t30, _t31, R.arrayLit([], false)));
                                     if (R.truthy(R.numeq(v_extent, v_EXTENT))) {
                                         R.sink(R.mc(self, "!add-shape", a_geometry, R.seq(v_paint, "fill"), R.item(R.aget(self.a_shapes, v_rule))));
                                     } else {
                                         let a_shape = R.mkArray([]);
                                         R.sink(R.mc(self, "!add-shape", a_geometry, R.seq(v_paint, "fill"), a_shape));
                                         {
-                                            L121: for (let v___3_120 of R.iterTopic(a_shape)) {
+                                            L142: for (let v___3_141 of R.iterTopic(a_shape)) {
                                                 {
-                                                    R.sink(R.mc(R.aviv(self.a_shapes, v_rule, "@"), "push", R.mc(R.div(R.mul(v___3_120, v_EXTENT), v_extent), "round")));
+                                                    R.sink(R.mc(R.aviv(self.a_shapes, v_rule, "@"), "push", R.mc(R.div(R.mul(v___3_141, v_EXTENT), v_extent), "round")));
                                                 }
                                             }
                                         }
                                     }
                                 } catch (_e) {
-                                    if (_e instanceof R.NextCtl && (_e.label === null || _e.label === null)) { continue L119; }
-                                    if (_e instanceof R.LastCtl && (_e.label === null || _e.label === null)) break L119;
+                                    if (_e instanceof R.NextCtl && (_e.label === null || _e.label === null)) { continue L140; }
+                                    if (_e instanceof R.LastCtl && (_e.label === null || _e.label === null)) break L140;
                                     throw _e;
                                 }
                             }
                         }
                     } catch (_e) {
-                        if (_e instanceof R.NextCtl && (_e.label === null || _e.label === null)) { continue L115; }
-                        if (_e instanceof R.LastCtl && (_e.label === null || _e.label === null)) break L115;
+                        if (_e instanceof R.NextCtl && (_e.label === null || _e.label === null)) { continue L135; }
+                        if (_e instanceof R.LastCtl && (_e.label === null || _e.label === null)) break L135;
                         throw _e;
                     }
                 }
@@ -1304,7 +1442,7 @@ R.main(async () => {
         }
         function m_Tile_2dDecoder___21add_2dshape(self, ..._args) {
             let _t1, _t2, _t3, _t4, _t5;
-            let v___2_122 = R.Any;
+            let v___2_143 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Tile_2dDecoder___21add_2dshape, [self, ..._args], 1, "111", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 3) R.tooFew("Tile-Decoder.!add-shape", 3, _pos.length);
@@ -1320,18 +1458,18 @@ R.main(async () => {
             let v_first_2dx;
             let v_first_2dy;
             R.list(R.item(v_first_2dx), R.item(v_first_2dy));
-            L123: while (R.truthy(R.lt(v_i, a_geometry))) {
+            L144: while (R.truthy(R.lt(v_i, a_geometry))) {
                 {
                     let v_command = R.aget(a_geometry, (_t2 = v_i, v_i = R.inc(_t2), (R.defined(_t2) ? _t2 : 0)));
                     let v_kind = R.bitand(v_command, 7);
                     if (R.truthy(R.numeq(v_kind, 7))) {
-                        if (!R.truthy(R.boolOf(v_filled, v___2_122))) {
+                        if (!R.truthy(R.boolOf(v_filled, v___2_143))) {
                             R.sink(R.mc(a_shape, "push", R.item(v_x), R.item(v_y), R.item(v_first_2dx), R.item(v_first_2dy)));
                         }
-                        continue L123;
+                        continue L144;
                     }
                     {
-                        L125: for (let v___3_124 of R.iterTopic(R.upto(R.shr(v_command, 3)))) {
+                        L146: for (let v___3_145 of R.iterTopic(R.upto(R.shr(v_command, 3)))) {
                             {
                                 let v_from_2dx;
                                 let v_from_2dy;
@@ -1342,7 +1480,7 @@ R.main(async () => {
                                     (v_first_2dx = v_x);
                                     (v_first_2dy = v_y);
                                 } else {
-                                    if (R.truthy(R.boolOf(v_filled, v___3_124))) {
+                                    if (R.truthy(R.boolOf(v_filled, v___3_145))) {
                                         R.sink(R.mc(a_shape, "push", R.item(v_first_2dx), R.item(v_first_2dy)));
                                     }
                                     R.sink(R.mc(a_shape, "push", R.item(v_from_2dx), R.item(v_from_2dy), R.item(v_x), R.item(v_y)));
@@ -1356,7 +1494,7 @@ R.main(async () => {
         }
         function m_Tile_2dDecoder___21read_2dlines(self, ..._args) {
             let _t1, _t2, _t3, _t4;
-            let v___2_126 = R.Any;
+            let v___2_147 = R.Any;
             if (R.anyJunction(_args)) { const _at = R.autothread(m_Tile_2dDecoder___21read_2dlines, [self, ..._args], 1, "11", null); if (_at !== undefined) return _at; }
             const [_pos, _named] = R.splitArgs(_args);
             if (_pos.length < 2) R.tooFew("Tile-Decoder.!read-lines", 2, _pos.length);
@@ -1369,19 +1507,20 @@ R.main(async () => {
             let v_y;
             let v_i;
             (_t1 = R.arr(R.list(0, 0, 0)), v_x = _t1[0] ?? R.Any, v_y = _t1[1] ?? R.Any, v_i = _t1[2] ?? R.Any, R.mkList(_t1));
+            let v_size = R.mc(v_extent, "Num");
             let a_lines = R.mkArray([]);
-            L127: while (R.truthy(R.lt(v_i, a_geometry))) {
+            L148: while (R.truthy(R.lt(v_i, a_geometry))) {
                 {
                     let v_command = R.aget(a_geometry, (_t2 = v_i, v_i = R.inc(_t2), (R.defined(_t2) ? _t2 : 0)));
                     {
-                        L129: for (let v___3_128 of R.iterTopic(R.upto(R.shr(v_command, 3)))) {
+                        L150: for (let v___3_149 of R.iterTopic(R.upto(R.shr(v_command, 3)))) {
                             {
                                 (v_x = R.add(v_x, (u_zigzag(R.item(R.aget(a_geometry, (_t3 = v_i, v_i = R.inc(_t3), (R.defined(_t3) ? _t3 : 0))))))));
                                 (v_y = R.add(v_y, (u_zigzag(R.item(R.aget(a_geometry, (_t4 = v_i, v_i = R.inc(_t4), (R.defined(_t4) ? _t4 : 0))))))));
                                 if (R.truthy(R.numeq(R.bitand(v_command, 7), 1))) {
                                     R.sink(R.mc(a_lines, "push", R.arrayLit([], false)));
                                 }
-                                R.sink(R.mc(R.mc(a_lines, "tail"), "push", R.arrayLit([R.div(v_x, v_extent), R.div(v_y, v_extent)], false)));
+                                R.sink(R.mc(R.mc(a_lines, "tail"), "push", R.arrayLit([R.div(v_x, v_size), R.div(v_y, v_size)], false)));
                             }
                         }
                     }
@@ -1391,22 +1530,22 @@ R.main(async () => {
         }
         function m_Tile_2dDecoder___21pack_2dshapes(self) {
             let _t1;
-            let v___2_130 = R.Any;
+            let v___2_151 = R.Any;
             let v_low;
             let v_high;
             (_t1 = R.arr(R.list(R.idiv(R.neg(v_EXTENT), 4), R.idiv(R.mul(v_EXTENT, 5), 4))), v_low = _t1[0] ?? R.Any, v_high = _t1[1] ?? R.Any, R.mkList(_t1));
             let a_cover = R.newArray(R.list(R.item(v_low), R.item(v_low), R.item(v_high), R.item(v_low), R.item(v_low), R.item(v_high), R.item(v_low), R.item(v_high), R.item(v_high), R.item(v_low), R.item(v_high), R.item(v_high)));
-            let a_used = R.newArray(R.mc(R.mc(self.a_shapes, "keys"), "grep", R.blk((v___3_131 = v___2_130) => {
-            return R.aget(self.a_shapes, v___3_131);
+            let a_used = R.newArray(R.mc(R.mc(self.a_shapes, "keys"), "grep", R.blk((v___3_152 = v___2_151) => {
+            return R.aget(self.a_shapes, v___3_152);
         }, 1, 1)));
-            let v_numbers = R.mc(R.mc(v_js, "Int16Array"), "new", R.add(a_cover, R.reduceOp("+", R.mc(a_used, "map", R.blk((v___3_132 = v___2_130) => {
-            return R.mc(R.aget(self.a_shapes, v___3_132), "elems");
+            let v_numbers = R.mc(R.mc(v_js, "Int16Array"), "new", R.add(a_cover, R.reduceOp("+", R.mc(a_used, "map", R.blk((v___3_153 = v___2_151) => {
+            return R.mc(R.aget(self.a_shapes, v___3_153), "elems");
         }, 1, 1)))));
             R.sink(R.mc(v_numbers, "set", a_cover));
             let v_start = R.mc(a_cover, "elems");
             let a_parts = R.mkArray([]);
             {
-                L133: for (let v_rule of R.iter(a_used)) {
+                L154: for (let v_rule of R.iter(a_used)) {
                     v_rule = R.item(v_rule);
                     {
                         let v_count = R.mc(R.aget(self.a_shapes, v_rule), "elems");
@@ -1419,27 +1558,35 @@ R.main(async () => {
             return R.list(R.item(v_numbers), a_parts);
         }
         function m_Tile_2dDecoder___21read_2dvalue(self, v_pbf) {
-            let v___2_134 = R.Any;
+            let _t1, _t2;
+            let v___2_155 = R.Any;
             if (v_pbf instanceof R.RJunction) { const _at = R.autothread(m_Tile_2dDecoder___21read_2dvalue, [self, v_pbf], 1, "1", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 2) R.arityError("Tile-Decoder.!read-value", 1, arguments.length - 1);
             if (v_pbf === R.Mu) R.notAny("$pbf");
             v_pbf = R.item(v_pbf);
             let v_value = R.Any;
-            R.sink(R.mc(v_pbf, "each-field", (v_field, v_v) => {
-            v_field = R.item(v_field);
-            v_v = R.item(v_v);
-            if (R.truthy(R.numeq(v_field, 1))) {
-                (v_value = R.mc(v_v, "text"));
+            L156: for (const _args of R.iterN(R.mc(v_pbf, "fields"), 1)) {
+                const [_pos, _named] = R.splitArgs(_args);
+                if (_pos.length < 1) R.tooFew("", 1, _pos.length);
+                if (_pos.length > 1) R.tooMany("", 1, _pos.length);
+                _t1 = _pos[0];
+                _t2 = R.arr(_t1);
+                let v_field = _t2[0] ?? R.Any;
+                v_field = R.item(v_field);
+                let v_v = _t2[1] ?? R.Any;
+                v_v = R.item(v_v);
+                {
+                    if (R.truthy(R.numeq(v_field, 1))) {
+                        (v_value = R.mc(v_v, "text"));
+                    }
+                    if (R.truthy(R.numeq(v_field, R.junction("any", [R.junction("any", [4, 5]), 7])))) {
+                        (v_value = v_v);
+                    }
+                    if (R.truthy(R.numeq(v_field, 6))) {
+                        (v_value = (u_zigzag(R.item(v_v))));
+                    }
+                }
             }
-            if (R.truthy(R.numeq(v_field, R.junction("any", [R.junction("any", [4, 5]), 7])))) {
-                (v_value = v_v);
-            }
-            if (R.truthy(R.numeq(v_field, 6))) {
-                return (v_value = (u_zigzag(v_v)));
-            } else {
-                return R.mkSlip([]);
-            }
-        }));
             return v_value;
         }
         const c_Tile_2dDecoder = R.defClass("Tile-Decoder", { parents: [], roles: [], isRole: false, attrs: [{ name: "level", sigil: "$", pub: true, rw: false, required: false, built: false }, { name: "shapes", sigil: "@", pub: false, rw: false, required: false, built: false }, { name: "labels", sigil: "@", pub: false, rw: false, required: false, built: false }, { name: "streets", sigil: "@", pub: false, rw: false, required: false, built: false }, { name: "pois", sigil: "@", pub: false, rw: false, required: false, built: false }], methods: { "read-tile": m_Tile_2dDecoder__read_2dtile, "!read-layer": m_Tile_2dDecoder___21read_2dlayer, "!read-features": m_Tile_2dDecoder___21read_2dfeatures, "!add-shape": m_Tile_2dDecoder___21add_2dshape, "!read-lines": m_Tile_2dDecoder___21read_2dlines, "!pack-shapes": m_Tile_2dDecoder___21pack_2dshapes, "!read-value": m_Tile_2dDecoder___21read_2dvalue } });
@@ -1455,15 +1602,15 @@ R.main(async () => {
         let h_r = _pos[1];
         return R.pair(R.mc(R.hget(h_r, R.arrayLit(["layer", "class", "paint"], false)), "join", "/"), v_i);
     }, 2, 2)));
-        let h_wanted = R.newHash(R.flat(R.pair("place", true), R.pair("poi", true), R.pair("transportation_name", true), R.mc(a_rules, "map", R.blk((v___2_135 = v___0) => {
-        return R.pair(R.hget(v___2_135, "layer"), true);
+        let h_wanted = R.newHash(R.flat(R.pair("place", true), R.pair("poi", true), R.pair("transportation_name", true), R.mc(a_rules, "map", R.blk((v___2_157 = v___0) => {
+        return R.pair(R.hget(v___2_157, "layer"), true);
     }, 1, 1))));
-        let h_wanted_2dtag = R.newHash(R.mc(R.mkList(["class", "rank", "admin_level", "maritime", "name", "name:en", "ref"]), "map", R.blk((v___2_136 = v___0) => {
-        return R.pair(v___2_136, true);
+        let h_wanted_2dtag = R.newHash(R.mc(R.mkList(["class", "rank", "admin_level", "maritime", "name", "name:en", "ref"]), "map", R.blk((v___2_158 = v___0) => {
+        return R.pair(v___2_158, true);
     }, 1, 1)));
         function u_osm_2did_5f_5fM7(v_id) {
             let _t1, _t2, _t3;
-            let v___2_137 = R.Any;
+            let v___2_159 = R.Any;
             if (v_id instanceof R.RJunction) { const _at = R.autothread(u_osm_2did_5f_5fM7, [v_id], 0, "1", null); if (_at !== undefined) return _at; }
             if (arguments.length !== 1) R.arityError("osm-id__M7", 1, arguments.length);
             if (v_id === R.Mu) R.notAny("$id");
@@ -1489,11 +1636,11 @@ R.main(async () => {
         } catch (_e) {
             if (R.isControl(_e)) throw _e;
             v__bang = R.exc(_e);
-            const v___3_138 = v__bang;
-            _catch139: {
+            const v___3_160 = v__bang;
+            _catch161: {
                 {
-                    R.sink(R.mc(R.JS, "postMessage", R.newHash(R.list(R.pair("id", R.hget(v_job, "id")), R.pair("error", R.mc(v___3_138, "message"))))));
-                    break _catch139;
+                    R.sink(R.mc(R.JS, "postMessage", R.newHash(R.list(R.pair("id", R.hget(v_job, "id")), R.pair("error", R.mc(v___3_160, "message"))))));
+                    break _catch161;
                 }
                 throw _e;
             }
